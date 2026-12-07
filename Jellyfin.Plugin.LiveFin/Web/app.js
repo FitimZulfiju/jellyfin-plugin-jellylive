@@ -415,10 +415,10 @@
         const fb = await apiJson(`LiveFin/epg?names=${encodeURIComponent(channel.Name)}`).catch(() => null);
         const fbList = fb?.programsByKey?.[channel.Name] || [];
         items = fbList.map((p) => ({
-          Name: p.title,
-          Overview: p.overview,
-          StartDate: p.startDate,
-          EndDate: p.endDate,
+          Name: p.Title ?? p.title,
+          Overview: p.Overview ?? p.overview,
+          StartDate: p.StartDate ?? p.startDate,
+          EndDate: p.EndDate ?? p.endDate,
         }));
       }
       if (!items.length) {
@@ -717,10 +717,10 @@
               ch.Id,
               list.map((p) => ({
                 ChannelId: ch.Id,
-                Name: p.title,
-                Overview: p.overview,
-                StartDate: p.startDate,
-                EndDate: p.endDate,
+                Name: p.Title ?? p.title,
+                Overview: p.Overview ?? p.overview,
+                StartDate: p.StartDate ?? p.startDate,
+                EndDate: p.EndDate ?? p.endDate,
               }))
             );
           }

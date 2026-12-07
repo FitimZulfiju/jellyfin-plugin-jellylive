@@ -236,12 +236,29 @@ public sealed class XmltvEpgService
     public static string NormalizeChannelKey(string raw)
     {
         var cleaned = M3uCategoryService.NormalizeName(raw).ToLowerInvariant();
-        // Strip common quality/tag suffixes to maximize cross-provider EPG matching
-        foreach (var suffix in new[] { " fhd", " uhd", " 4k", " hd", " sd", " hevc", " raw", " h265" })
+        // Strip leading 2-3 letter country prefix like "uk:", "us|", "de -"
+        if (cleaned.Length > 4)
         {
-            if (cleaned.EndsWith(suffix, StringComparison.Ordinal))
+            var sep = cleaned.IndexOfAny([':', '|']);
+            if (sep is 2 or 3 && cleaned[..sep].All(char.IsLetter))
             {
-                cleaned = cleaned[..^suffix.Length].Trim();
+                cleaned = cleaned[(sep + 1)..].Trim();
+            }
+        }
+
+        // Strip common quality/tag suffixes repeatedly (e.g. "FHD HEVC", "HD 50FPS")
+        string[] suffixes = [" fhd", " uhd", " 4k", " hd", " sd", " hevc", " raw", " h265", " 50fps", " 60fps", " vip", " backup"];
+        var changed = true;
+        while (changed)
+        {
+            changed = false;
+            foreach (var suffix in suffixes)
+            {
+                if (cleaned.EndsWith(suffix, StringComparison.Ordinal))
+                {
+                    cleaned = cleaned[..^suffix.Length].Trim();
+                    changed = true;
+                }
             }
         }
 

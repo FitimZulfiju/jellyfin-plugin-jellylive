@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <title>LiveFin</title>
 </head>
+
 <body>
-  <div id="LiveFinConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+  <div id="LiveFinConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+    data-require="emby-input,emby-button,emby-checkbox,emby-select">
     <div data-role="content">
       <div class="content-primary">
         <form id="LiveFinConfigForm">
@@ -13,7 +16,8 @@
             <h2 class="sectionTitle">LiveFin — Xtream-Style Live TV, VOD &amp; EPG</h2>
           </div>
 
-          <div id="LiveFinStatusBox" style="padding:12px 14px;border-radius:8px;background:rgba(128,128,128,0.12);margin-bottom:20px;font-size:0.9rem;line-height:1.5;">
+          <div id="LiveFinStatusBox"
+            style="padding:12px 14px;border-radius:8px;background:rgba(128,128,128,0.12);margin-bottom:20px;font-size:0.9rem;line-height:1.5;">
             Loading LiveFin status…
           </div>
 
@@ -22,7 +26,8 @@
               <input id="LiveFinEnabled" type="checkbox" is="emby-checkbox" />
               <span>Enable LiveFin UI</span>
             </label>
-            <div class="fieldDescription">Injects the LiveFin interface into Jellyfin Web (requires File Transformation plugin).</div>
+            <div class="fieldDescription">Injects the LiveFin interface into Jellyfin Web (requires File Transformation
+              plugin).</div>
           </div>
 
           <div class="checkboxContainer checkboxContainer-withDescription">
@@ -30,7 +35,8 @@
               <input id="LiveFinReplaceDefault" type="checkbox" is="emby-checkbox" />
               <span>Open LiveFin by default on Live TV</span>
             </label>
-            <div class="fieldDescription">Automatically opens LiveFin on <code>#/livetv</code>. Admin Live TV (<code>#/dashboard/livetv</code>) is never modified, and users can switch to Classic View anytime.</div>
+            <div class="fieldDescription">Automatically opens LiveFin on <code>#/livetv</code>. Admin Live TV
+              (<code>#/dashboard/livetv</code>) is never modified, and users can switch to Classic View anytime.</div>
           </div>
 
           <div class="selectContainer">
@@ -47,7 +53,8 @@
               <input id="LiveFinShowVod" type="checkbox" is="emby-checkbox" />
               <span>Show VOD Tab</span>
             </label>
-            <div class="fieldDescription">Displays Jellyfin Movie &amp; Series libraries (including IPTV VOD libraries) in LiveFin's 50/50 split browser.</div>
+            <div class="fieldDescription">Displays Jellyfin Movie &amp; Series libraries (including IPTV VOD libraries)
+              in LiveFin's 50/50 split browser.</div>
           </div>
 
           <div class="checkboxContainer checkboxContainer-withDescription">
@@ -59,25 +66,51 @@
           </div>
 
           <div class="inputContainer">
-            <label class="inputLabel inputLabelUnfocused" for="LiveFinPinned">Pinned Categories (optional, comma-separated)</label>
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinPinned">Pinned Categories (optional,
+              comma-separated)</label>
             <input id="LiveFinPinned" type="text" is="emby-input" placeholder="e.g. Sports, Cinema, UK/US, ALB, DK" />
-            <div class="fieldDescription">Matching M3U categories will appear at the top of the Live TV category list.</div>
+            <div class="fieldDescription">Matching M3U categories will appear at the top of the Live TV category list.
+            </div>
           </div>
 
           <div class="inputContainer">
             <label class="inputLabel inputLabelUnfocused" for="LiveFinCacheMinutes">M3U Category Cache (minutes)</label>
             <input id="LiveFinCacheMinutes" type="number" min="1" max="1440" is="emby-input" />
-            <div class="fieldDescription">How long parsed M3U <code>group-title</code> categories are cached in memory.</div>
+            <div class="fieldDescription">How long parsed M3U <code>group-title</code> categories are cached in memory.
+            </div>
           </div>
 
           <div class="inputContainer">
-            <label class="inputLabel inputLabelUnfocused" for="LiveFinFallbackXmltv">Fallback XMLTV EPG URLs (optional, one per line — supports .xml and .xml.gz)</label>
-            <textarea id="LiveFinFallbackXmltv" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(0,0,0,0.2);color:inherit;font-family:monospace;font-size:0.84rem;" placeholder="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz&#10;https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz"></textarea>
-            <div class="fieldDescription">Used automatically whenever Jellyfin's built-in Live TV guide has no programs for a channel. Channels are matched automatically by normalized name.</div>
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinFallbackXmltv">Fallback XMLTV EPG URLs (optional,
+              one per line — supports .xml and .xml.gz)</label>
+            <div id="LiveFinEpgPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;">
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz">+ UK</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz">+ US</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz">+ DK</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz">+ DE</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_AL1.xml.gz">+ AL</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz">+ FR</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz">+ ES</button>
+              <button type="button" class="raised emby-button lf-epg-preset"
+                data-url="https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz">+ IT</button>
+            </div>
+            <textarea id="LiveFinFallbackXmltv" rows="4"
+              style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(0,0,0,0.2);color:inherit;font-family:monospace;font-size:0.84rem;"
+              placeholder="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz&#10;https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz"></textarea>
+            <div class="fieldDescription">Used automatically whenever Jellyfin's built-in Live TV guide has no programs
+              for a channel. Channels are matched automatically by normalized name.</div>
           </div>
 
           <div class="inputContainer">
-            <label class="inputLabel inputLabelUnfocused" for="LiveFinEpgCacheMinutes">Fallback EPG Cache (minutes)</label>
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinEpgCacheMinutes">Fallback EPG Cache
+              (minutes)</label>
             <input id="LiveFinEpgCacheMinutes" type="number" min="5" max="1440" is="emby-input" />
             <div class="fieldDescription">How long fallback XMLTV feeds stay cached in memory.</div>
           </div>
@@ -155,6 +188,18 @@
           });
         });
 
+        page.querySelectorAll(".lf-epg-preset").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const url = btn.getAttribute("data-url");
+            const ta = page.querySelector("#LiveFinFallbackXmltv");
+            const lines = (ta.value || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+            if (lines.indexOf(url) === -1) {
+              lines.push(url);
+              ta.value = lines.join("\n");
+            }
+          });
+        });
+
         page.querySelector("#LiveFinRefreshCategories").addEventListener("click", function () {
           Dashboard.showLoadingMsg();
           ApiClient.ajax({
@@ -190,4 +235,5 @@
     </script>
   </div>
 </body>
+
 </html>
