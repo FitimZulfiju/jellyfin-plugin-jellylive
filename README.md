@@ -1,4 +1,8 @@
-# LiveFin
+<p align="center">
+  <img src="assets/logo.png" alt="LiveFin Logo" width="128" height="128" />
+</p>
+
+<h1 align="center">LiveFin</h1>
 
 **LiveFin** is a compiled C# (`.NET 10`) Jellyfin plugin that replaces Jellyfin's default Live TV screen with a fast, theme-adaptive **Xtream / TiviMate-style** interface — while staying 100% native to Jellyfin under the hood.
 
@@ -13,6 +17,20 @@ No extra containers, no separate login, no custom transcoder, and zero conflicts
 - **100% Native Jellyfin:** Uses the signed-in user's Jellyfin `ApiClient` session (multi-user accounts, permissions, per-user Favorites) and Jellyfin's own `ffmpeg` / hardware-accelerated HLS transcoding (with clean `LiveStreams/Close` & `ActiveEncodings` teardown on channel switch or exit).
 - **Automatic Theme Inheritance:** Adapts background, surfaces, text, accent, light/dark mode, and font to your active Jellyfin theme (stock Dark/Light/Blue Radiance/Purple Haze/Apple TV, SleekFin, ElegantFin, etc.).
 - **Non-Intrusive:** Full-viewport single top bar with **← Home** and **Classic View** buttons; never modifies Jellyfin's Admin Dashboard (`#/dashboard/livetv`) or other plugins' DOM.
+
+## Screenshots
+
+### Live TV — 3-Pane Xtream-Style View
+![LiveFin Live TV](assets/screenshots/live-tv.png)
+
+### VOD — Resizable 50/50 Poster Grid & Inline Player
+![LiveFin VOD](assets/screenshots/vod.png)
+
+### EPG Guide — 6-Hour Horizontal Timeline
+![LiveFin EPG Guide](assets/screenshots/epg-guide.png)
+
+### Admin Settings — Live Diagnostics, Presets & Native Refresh Actions
+![LiveFin Settings](assets/screenshots/settings.png)
 
 ## Requirements
 
@@ -36,7 +54,7 @@ dotnet build Jellyfin.Plugin.LiveFin/Jellyfin.Plugin.LiveFin.csproj -c Release
 ```
 Copy `Jellyfin.Plugin.LiveFin/bin/Release/net10.0/Jellyfin.Plugin.LiveFin.dll` into:
 ```text
-<jellyfin-config>/plugins/LiveFin_0.3.4.0/
+<jellyfin-config>/plugins/LiveFin_0.4.6.0/
 ```
 Restart Jellyfin and hard-refresh the browser (`Ctrl+Shift+R`).
 
@@ -46,12 +64,18 @@ Open **Dashboard → Plugins → LiveFin** to configure:
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **Enable LiveFin UI** | `true` | Toggle LiveFin injection on or off. |
+| **Enable LiveFin UI** | `true` | Toggle LiveFin injection on or off (applies live without restarting Jellyfin). |
 | **Open LiveFin by default on Live TV** | `true` | Opens LiveFin automatically on `#/livetv` (users can still click **Classic View** anytime). |
-| **M3U Category Cache (minutes)** | `30` | How long parsed M3U `group-title` categories stay cached in memory. |
+| **Default Tab** | `Live TV` | Landing tab when opening LiveFin (`Live TV`, `VOD`, or `EPG Guide`). |
+| **Show VOD Tab** | `true` | Toggle the 50/50 split VOD browser tab. |
+| **VOD Tab Libraries** | `IPTV / VOD libraries only` | Keeps native Jellyfin Movies/Shows separate from IPTV VOD by default; optionally switch to **All Movie & TV libraries** or **Custom library names**. |
+| **Show EPG Guide Tab** | `true` | Toggle the 6-hour horizontal TV Guide tab. |
 | **Pinned Categories** | *(empty)* | Comma-separated prefixes (e.g. `Sports, Cinema, UK/US`) to pin at the top of the category list. |
+| **M3U Category Cache (minutes)** | `30` | How long parsed M3U `group-title` categories stay cached in memory. |
+| **Fallback XMLTV EPG URLs** | *(empty)* | Optional `.xml` / `.xml.gz` XMLTV feeds used whenever Jellyfin's built-in guide has no programs for a channel. Includes 1-click [EPGShare01](https://epgshare01.online/epgshare01/) country presets (`+ UK`, `+ US`, `+ DK`, `+ DE`, `+ AL`, `+ FR`, `+ ES`, `+ IT`). |
+| **Fallback EPG Cache (minutes)** | `120` | How long parsed fallback XMLTV feeds stay cached in memory. |
 
-Click **Refresh M3U Categories Now** after adding or renaming channel groups in your M3U provider.
+Use the built-in action bar (**Refresh M3U Categories**, **Refresh Fallback EPG**, **Refresh Jellyfin Live TV**, **Scan Jellyfin Libraries**) to trigger live-tracked refreshes right from the settings page.
 
 ## Keyboard Shortcuts (Live TV)
 
@@ -66,17 +90,19 @@ Click **Refresh M3U Categories Now** after adding or renaming channel groups in 
 ```text
 Jellyfin.Plugin.LiveFin/
 ├── Plugin.cs                             # BasePlugin<PluginConfiguration> + Dashboard menu registration
-├── PluginServiceRegistrator.cs           # DI registration (M3uCategoryService + FileTransformationRegistrar)
-├── Api/LiveFinController.cs              # /LiveFin/bootstrap, /refresh-categories, /app.js, /app.css
+├── PluginServiceRegistrator.cs           # DI registration (M3U categories, XMLTV EPG, FileTransformation)
+├── Api/LiveFinController.cs              # /LiveFin/bootstrap, /epg, /status, /refresh-*, /app.js, /app.css, /logo.png
 ├── Configuration/
 │   ├── PluginConfiguration.cs            # Plugin settings model
-│   └── configPage.html                   # Jellyfin Dashboard configuration page
+│   └── configPage.html                   # 2-column Jellyfin Dashboard configuration page
 ├── Services/
 │   ├── M3uCategoryService.cs             # Reads Jellyfin LiveTvOptions M3U tuners & caches group-title map
+│   ├── XmltvEpgService.cs                # Optional fallback XMLTV (.xml / .xml.gz) parser & channel matcher
 │   └── FileTransformationRegistrar.cs    # Reflection hook into File Transformation for index.html injection
 └── Web/
     ├── app.js                            # Self-contained Live TV, VOD, and EPG frontend
-    └── app.css                           # Scoped (.lf-*) theme-adaptive styles
+    ├── app.css                           # Scoped (.lf-*) theme-adaptive styles
+    └── logo.png                          # Embedded LiveFin logo mark
 ```
 
 ## Contributing

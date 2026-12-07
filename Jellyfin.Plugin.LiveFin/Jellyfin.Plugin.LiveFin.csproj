@@ -8,9 +8,16 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.4.3.0</Version>
-    <AssemblyVersion>0.4.3.0</AssemblyVersion>
-    <FileVersion>0.4.3.0</FileVersion>
+    <Version>0.4.6.0</Version>
+    <AssemblyVersion>0.4.6.0</AssemblyVersion>
+    <FileVersion>0.4.6.0</FileVersion>
+    <Authors>FitimZulfiju</Authors>
+    <Company>LiveFin</Company>
+    <Product>LiveFin</Product>
+    <Description>Theme-adaptive Xtream / TiviMate-style Live TV, VOD, and 6-hour EPG UI for Jellyfin.</Description>
+    <RepositoryUrl>https://github.com/FitimZulfiju/jellyfin-plugin-livefin</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/FitimZulfiju/jellyfin-plugin-livefin</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +30,7 @@
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Web\app.js" />
     <EmbeddedResource Include="Web\app.css" />
+    <EmbeddedResource Include="Web\logo.png" />
   </ItemGroup>
 
 </Project>

@@ -1,16 +1,17 @@
 name: "LiveFin"
 guid: "7f4c9a2e-3b18-4d6f-9e52-8a1c6d4b2f90"
-version: "0.4.3.0"
+version: "0.4.6.0"
 targetAbi: "12.0.0.0"
 framework: "net10.0"
-overview: "Modern Xtream / TiviMate-style Live TV, VOD, and EPG UI for Jellyfin."
+overview: "Theme-adaptive Xtream / TiviMate-style Live TV, VOD, and 6-hour EPG UI for Jellyfin."
 description: >
   LiveFin transforms Jellyfin's Live TV screen into a fast, theme-adaptive
   Xtream / TiviMate-style experience with real M3U group-title categories,
-  a 50/50 resizable VOD browser, a 6-hour EPG timeline grid, per-user favorites,
-  and native Jellyfin HLS transcoding.
+  a 50/50 resizable VOD browser, a 6-hour EPG timeline grid, optional fallback
+  XMLTV EPG feeds, per-user favorites, and native Jellyfin HLS transcoding.
 owner: "FitimZulfiju"
 category: "Live TV"
+imageUrl: "https://raw.githubusercontent.com/FitimZulfiju/jellyfin-plugin-livefin/main/assets/logo.png"
 artifacts:
   - "Jellyfin.Plugin.LiveFin.dll"
 changelog: >

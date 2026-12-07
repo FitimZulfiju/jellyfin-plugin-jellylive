@@ -16,7 +16,7 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override Guid Id => PluginGuid;
 
-    public override string Description => "Modern Xtream / TiviMate-style Live TV UI for Jellyfin with M3U categories, live EPG, and fast channel zapping.";
+    public override string Description => "Theme-adaptive Xtream / TiviMate-style Live TV, VOD, and 6-hour EPG UI for Jellyfin with M3U group-title categories, optional fallback XMLTV EPG, and native multi-user HLS playback.";
 
     public IEnumerable<PluginPageInfo> GetPages()
     {

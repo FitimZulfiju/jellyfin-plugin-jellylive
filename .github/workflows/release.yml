@@ -60,6 +60,10 @@ jobs:
 
       - name: Update manifest.json on main
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout main
+          git pull --rebase origin main
           python3 - <<'PY'
           import json, os, pathlib
 
@@ -86,9 +90,6 @@ jobs:
           manifest[0]["versions"] = versions
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout main
           git add manifest.json
           git commit -m "chore(release): update manifest.json for ${{ steps.ver.outputs.tag }}"
           git push origin main

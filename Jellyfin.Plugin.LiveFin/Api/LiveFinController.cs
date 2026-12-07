@@ -23,6 +23,11 @@ public sealed class LiveFinController : ControllerBase
     [Produces("text/css")]
     public IActionResult GetStyles() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.app.css", "text/css; charset=utf-8");
 
+    [HttpGet("logo.png")]
+    [AllowAnonymous]
+    [Produces("image/png")]
+    public IActionResult GetLogo() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.logo.png", "image/png");
+
     [HttpGet("bootstrap")]
     [Authorize]
     public async Task<IActionResult> GetBootstrap(CancellationToken cancellationToken)

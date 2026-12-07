@@ -9,6 +9,25 @@
   const TAB_EPG = "epg";
   const TAB_VOD = "vod";
 
+  const svgIcon = (paths, cls = "lf-ico") =>
+    `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+  const ICONS = {
+    home: svgIcon('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'),
+    tv: svgIcon('<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>'),
+    film: svgIcon('<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>'),
+    series: svgIcon('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+    calendar: svgIcon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+    search: svgIcon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+    layout: svgIcon('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'),
+    list: svgIcon('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>'),
+    chevUp: svgIcon('<polyline points="18 15 12 9 6 15"/>'),
+    chevDown: svgIcon('<polyline points="6 9 12 15 18 9"/>'),
+    maximize: svgIcon('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'),
+    info: svgIcon('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'),
+    plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+  };
+
   const state = {
     bootstrapped: false,
     wasOnLiveTv: false,
@@ -246,8 +265,8 @@
     const vodVid = rootEl?.querySelector("#lf-vod-video");
     const livePlaying = !!(liveVid && !liveVid.paused && !liveVid.ended && liveVid.readyState >= 2);
     const vodPlaying = !!(vodVid && !vodVid.paused && !vodVid.ended && vodVid.readyState >= 2);
-    const active = livePlaying || vodPlaying;
-    dot.classList.toggle("is-playing", active);
+    dot.classList.toggle("is-live", livePlaying);
+    dot.classList.toggle("is-vod", !livePlaying && vodPlaying);
     dot.title = livePlaying
       ? `Live: ${state.selectedChannel?.Name || "Playing"}`
       : vodPlaying
@@ -907,6 +926,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `lf-pill${isActive ? " active" : ""}`;
+      const isShows = (lib.CollectionType || "").toLowerCase() === "tvshows";
+      btn.insertAdjacentHTML("beforeend", isShows ? ICONS.series : ICONS.film);
       const nameSpan = document.createElement("span");
       nameSpan.textContent = lib.Name;
       btn.append(nameSpan);
@@ -1338,31 +1359,32 @@
     rootEl.hidden = true;
     rootEl.innerHTML = `
       <header class="lf-topbar">
-        <button type="button" id="lf-btn-home" class="lf-btn">← Home</button>
+        <button type="button" id="lf-btn-home" class="lf-btn">${ICONS.home}<span>Home</span></button>
         <div class="lf-brand">
-          <span class="lf-live-dot" title="Idle"></span>
+          <img class="lf-brand-logo" src="/LiveFin/logo.png" alt="" />
           <span>LiveFin</span>
+          <span class="lf-live-dot" title="Idle"></span>
         </div>
         <nav class="lf-tabs" aria-label="LiveFin sections">
-          <button type="button" class="lf-tab active" data-tab="live">Live TV</button>
-          <button type="button" class="lf-tab" data-tab="vod">VOD</button>
-          <button type="button" class="lf-tab" data-tab="epg">EPG Guide</button>
+          <button type="button" class="lf-tab active" data-tab="live">${ICONS.tv}<span>Live TV</span></button>
+          <button type="button" class="lf-tab" data-tab="vod">${ICONS.film}<span>VOD</span></button>
+          <button type="button" class="lf-tab" data-tab="epg">${ICONS.calendar}<span>EPG Guide</span></button>
         </nav>
         <div class="lf-search-wrap">
-          <span class="lf-search-icon">⌕</span>
+          <span class="lf-search-icon">${ICONS.search}</span>
           <input id="lf-search" class="lf-search" type="search" placeholder="Search channels, numbers, or shows… (/)" autocomplete="off" />
         </div>
         <div id="lf-vod-toolbar" class="lf-vod-inline-bar" hidden></div>
         <span id="lf-result-count" class="lf-result-count"></span>
         <div class="lf-topbar-actions">
-          <button type="button" id="lf-btn-classic" class="lf-btn">Classic View</button>
+          <button type="button" id="lf-btn-classic" class="lf-btn">${ICONS.layout}<span>Classic View</span></button>
         </div>
       </header>
 
       <div id="lf-view-live" class="lf-view">
         <div id="lf-live-main" class="lf-main">
           <aside id="lf-live-cat-pane" class="lf-pane lf-cats-pane" style="border-right:0;">
-            <div class="lf-pane-header"><span>Categories</span><span id="lf-cat-count">0</span></div>
+            <div class="lf-pane-header"><span class="lf-pane-title">${ICONS.list}<span>Categories</span></span><span id="lf-cat-count">0</span></div>
             <div id="lf-categories" class="lf-scroll"></div>
           </aside>
           <div id="lf-live-split-1" class="lf-splitter" role="separator" aria-orientation="vertical" title="Drag to resize (double-click to reset)">
@@ -1373,7 +1395,7 @@
           </div>
           <section id="lf-live-ch-pane" class="lf-pane" style="border-right:0;">
             <div class="lf-pane-header">
-              <span>Channels</span>
+              <span class="lf-pane-title">${ICONS.tv}<span>Channels</span></span>
               <span id="lf-ch-count">0</span>
             </div>
             <div id="lf-channels" class="lf-scroll"></div>
@@ -1404,13 +1426,13 @@
                   <div id="lf-now-sub" class="lf-now-sub">Live TV powered by Jellyfin</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="lf-btn-prev" class="lf-btn">↑ Prev</button>
-                  <button type="button" id="lf-btn-next" class="lf-btn">↓ Next</button>
-                  <button type="button" id="lf-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+                  <button type="button" id="lf-btn-prev" class="lf-btn">${ICONS.chevUp}<span>Prev</span></button>
+                  <button type="button" id="lf-btn-next" class="lf-btn">${ICONS.chevDown}<span>Next</span></button>
+                  <button type="button" id="lf-btn-fs" class="lf-btn lf-btn-primary">${ICONS.maximize}<span>Fullscreen</span></button>
                 </div>
               </div>
               <div class="lf-epg-card">
-                <div class="lf-epg-title">Program Guide (Now & Next)</div>
+                <div class="lf-epg-title">${ICONS.calendar}<span>Program Guide (Now & Next)</span></div>
                 <div id="lf-epg-list"></div>
               </div>
             </div>
@@ -1421,7 +1443,7 @@
       <div id="lf-view-epg" class="lf-view" hidden>
         <div class="lf-epg-grid-shell">
           <aside class="lf-pane lf-cats-pane">
-            <div class="lf-pane-header"><span>Categories</span><span id="lf-epg-cat-count">0</span></div>
+            <div class="lf-pane-header"><span class="lf-pane-title">${ICONS.list}<span>Categories</span></span><span id="lf-epg-cat-count">0</span></div>
             <div id="lf-epg-categories" class="lf-scroll"></div>
           </aside>
           <div id="lf-epg-grid" class="lf-epg-grid-wrap"></div>
@@ -1432,13 +1454,13 @@
         <div id="lf-vod-main" class="lf-vod-main">
           <section id="lf-vod-pane" class="lf-pane" style="border-right:0;">
             <div class="lf-pane-header">
-              <span>VOD Titles</span>
+              <span class="lf-pane-title">${ICONS.film}<span>VOD Titles</span></span>
               <span id="lf-vod-count">0</span>
             </div>
             <div class="lf-scroll">
               <div id="lf-vod-list" class="lf-vod-grid"></div>
               <div style="display:flex;justify-content:center;padding:12px 0;">
-                <button type="button" id="lf-vod-more" class="lf-btn lf-btn-primary" hidden>Load more</button>
+                <button type="button" id="lf-vod-more" class="lf-btn lf-btn-primary" hidden>${ICONS.plus}<span>Load more</span></button>
               </div>
             </div>
           </section>
@@ -1468,8 +1490,8 @@
                   <div id="lf-vod-now-sub" class="lf-now-sub">VOD powered by Jellyfin</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>Details</button>
-                  <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+                  <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>${ICONS.info}<span>Details</span></button>
+                  <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">${ICONS.maximize}<span>Fullscreen</span></button>
                 </div>
               </div>
               <div id="lf-vod-details-card" class="lf-epg-card" hidden>
