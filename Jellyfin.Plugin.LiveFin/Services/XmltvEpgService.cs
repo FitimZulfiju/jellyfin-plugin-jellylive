@@ -1,8 +1,3 @@
-using System.Globalization;
-using System.IO.Compression;
-using System.Xml;
-using Microsoft.Extensions.Logging;
-
 namespace Jellyfin.Plugin.LiveFin.Services;
 
 public sealed record EpgProgramDto(

@@ -1,5 +1,3 @@
-using MediaBrowser.Model.Plugins;
-
 namespace Jellyfin.Plugin.LiveFin.Configuration;
 
 public sealed class PluginConfiguration : BasePluginConfiguration

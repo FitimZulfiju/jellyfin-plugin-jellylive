@@ -1,10 +1,3 @@
-using System.Globalization;
-using Jellyfin.Plugin.LiveFin.Configuration;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Plugins;
-using MediaBrowser.Model.Plugins;
-using MediaBrowser.Model.Serialization;
-
 namespace Jellyfin.Plugin.LiveFin;
 
 public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages

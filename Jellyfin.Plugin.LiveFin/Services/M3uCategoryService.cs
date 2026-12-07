@@ -1,8 +1,3 @@
-using System.Text.RegularExpressions;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Model.LiveTv;
-using Microsoft.Extensions.Logging;
-
 namespace Jellyfin.Plugin.LiveFin.Services;
 
 public sealed record CategorySnapshot(

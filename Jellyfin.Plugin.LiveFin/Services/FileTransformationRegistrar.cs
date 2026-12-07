@@ -1,8 +1,3 @@
-using System.Runtime.Loader;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
-
 namespace Jellyfin.Plugin.LiveFin.Services;
 
 public sealed class FileTransformationRegistrar : IHostedService

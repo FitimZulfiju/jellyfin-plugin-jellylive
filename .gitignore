@@ -5,3 +5,4 @@ dist/
 .vscode/
 *.user
 *.suo
+AGENTS.md

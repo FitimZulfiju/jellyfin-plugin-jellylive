@@ -1,7 +1,3 @@
-using Jellyfin.Plugin.LiveFin.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-
 namespace Jellyfin.Plugin.LiveFin.Api;
 
 [ApiController]
