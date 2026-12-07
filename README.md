@@ -58,6 +58,16 @@ Copy `Jellyfin.Plugin.LiveFin/bin/Release/net10.0/Jellyfin.Plugin.LiveFin.dll` i
 ```
 Restart Jellyfin and hard-refresh the browser (`Ctrl+Shift+R`).
 
+## Feedback
+
+LiveFin is under active development and I want to hear from you:
+
+- Found a bug? Open an issue: https://github.com/FitimZulfiju/jellyfin-plugin-livefin/issues
+- Want a feature? Open a feature request there too.
+- Questions or ideas? Start a discussion: https://github.com/FitimZulfiju/jellyfin-plugin-livefin/discussions
+
+If you like it, starring the repo helps other people find it.
+
 ## Configuration
 
 Open **Dashboard → Plugins → LiveFin** to configure:
