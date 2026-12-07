@@ -1,4 +1,4 @@
-/* LiveFin — Modern Xtream / TiviMate-style Live TV, EPG & VOD UI for Jellyfin */
+/* JellyLive — Modern Xtream / TiviMate-style Live TV, EPG & VOD UI for Jellyfin */
 :root {
   --lf-bg: #101010;
   --lf-surface: color-mix(in srgb, var(--lf-bg) 88%, var(--lf-text) 12%);
@@ -18,7 +18,7 @@
   --lf-font: inherit;
 }
 
-#livefin-root {
+#jellylive-root {
   position: fixed;
   inset: 0;
   z-index: 20000;
@@ -30,12 +30,12 @@
   overflow: hidden;
 }
 
-#livefin-root[hidden] {
+#jellylive-root[hidden] {
   display: none !important;
 }
 
-html.livefin-active,
-html.livefin-active body {
+html.jellylive-active,
+html.jellylive-active body {
   overflow: hidden !important;
 }
 
@@ -170,6 +170,7 @@ html.livefin-active body {
 .lf-search:focus {
   border-color: var(--lf-accent);
 }
+.lf-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background-color: var(--lf-accent); background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 3l10 10M13 3L3 13' stroke='white' stroke-width='2' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: center; background-size: 12px 12px; cursor: pointer; }
 
 .lf-search-icon {
   position: absolute;
@@ -464,6 +465,9 @@ html.livefin-active body {
   display: grid;
   place-items: center;
 }
+
+.lf-player-box.lf-fake-fullscreen { position: fixed; inset: 0; z-index: 9999; background: #000; border-radius: 0; }
+.lf-player-box.lf-fake-fullscreen .lf-video { width: 100%; height: 100%; }
 
 .lf-hsplitter {
   cursor: row-resize;
@@ -975,10 +979,10 @@ html.livefin-active body {
   border-color: var(--lf-accent-border);
 }
 
-html.livefin-active .mainDrawer,
-html.livefin-active .dialogContainer,
-html.livefin-active .actionSheet,
-html.livefin-active .toastContainer {
+html.jellylive-active .mainDrawer,
+html.jellylive-active .dialogContainer,
+html.jellylive-active .actionSheet,
+html.jellylive-active .toastContainer {
   z-index: 20500 !important;
 }
 
@@ -1095,7 +1099,7 @@ html.livefin-active .toastContainer {
 }
 
 /* Floating launcher pill when in Classic View */
-#livefin-reopen-pill {
+#jellylive-reopen-pill {
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -1112,7 +1116,7 @@ html.livefin-active .toastContainer {
   backdrop-filter: blur(8px);
 }
 
-#livefin-reopen-pill[hidden] {
+#jellylive-reopen-pill[hidden] {
   display: none !important;
 }
 

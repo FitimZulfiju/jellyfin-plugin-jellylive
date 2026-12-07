@@ -23,7 +23,7 @@ jobs:
           node-version: "22"
 
       - name: Check Web JS syntax
-        run: node --check Jellyfin.Plugin.LiveFin/Web/app.js
+        run: node --check Jellyfin.Plugin.JellyLive/Web/app.js
 
       - name: Restore & Build (Release)
-        run: dotnet build Jellyfin.Plugin.LiveFin/Jellyfin.Plugin.LiveFin.csproj -c Release
+        run: dotnet build Jellyfin.Plugin.JellyLive/Jellyfin.Plugin.JellyLive.csproj -c Release

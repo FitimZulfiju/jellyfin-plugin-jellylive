@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Jellyfin.Plugin.LiveFin</RootNamespace>
-    <AssemblyName>Jellyfin.Plugin.LiveFin</AssemblyName>
+    <RootNamespace>Jellyfin.Plugin.JellyLive</RootNamespace>
+    <AssemblyName>Jellyfin.Plugin.JellyLive</AssemblyName>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Nullable>enable</Nullable>
@@ -12,11 +12,11 @@
     <AssemblyVersion>0.4.6.0</AssemblyVersion>
     <FileVersion>0.4.6.0</FileVersion>
     <Authors>FitimZulfiju</Authors>
-    <Company>LiveFin</Company>
-    <Product>LiveFin</Product>
+    <Company>JellyLive</Company>
+    <Product>JellyLive</Product>
     <Description>Theme-adaptive Xtream / TiviMate-style Live TV, VOD, and 6-hour EPG UI for Jellyfin.</Description>
-    <RepositoryUrl>https://github.com/FitimZulfiju/jellyfin-plugin-livefin</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/FitimZulfiju/jellyfin-plugin-livefin</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/FitimZulfiju/jellyfin-plugin-jellylive</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/FitimZulfiju/jellyfin-plugin-jellylive</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 

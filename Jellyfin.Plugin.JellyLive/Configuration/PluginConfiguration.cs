@@ -1,25 +1,25 @@
-namespace Jellyfin.Plugin.LiveFin.Configuration;
+namespace Jellyfin.Plugin.JellyLive.Configuration;
 
 public sealed class PluginConfiguration : BasePluginConfiguration
 {
     /// <summary>
-    /// Enable LiveFin custom Live TV UI injection.
+    /// Enable JellyLive custom Live TV UI injection.
     /// </summary>
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// Automatically open the LiveFin Xtream-style view when navigating to Live TV.
+    /// Automatically open the JellyLive Xtream-style view when navigating to Live TV.
     /// Users can always toggle back to the stock Jellyfin view.
     /// </summary>
     public bool ReplaceDefaultLiveTvView { get; set; } = true;
 
     /// <summary>
-    /// Default tab when opening LiveFin: "live", "vod", or "epg".
+    /// Default tab when opening JellyLive: "live", "vod", or "epg".
     /// </summary>
     public string DefaultTab { get; set; } = "live";
 
     /// <summary>
-    /// Show the VOD tab inside LiveFin.
+    /// Show the VOD tab inside JellyLive.
     /// </summary>
     public bool ShowVodTab { get; set; } = true;
 
@@ -35,7 +35,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public string CustomVodLibraries { get; set; } = string.Empty;
 
     /// <summary>
-    /// Show the EPG Guide tab inside LiveFin.
+    /// Show the EPG Guide tab inside JellyLive.
     /// </summary>
     public bool ShowEpgTab { get; set; } = true;
 

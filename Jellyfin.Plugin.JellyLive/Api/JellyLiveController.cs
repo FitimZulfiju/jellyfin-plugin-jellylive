@@ -1,13 +1,13 @@
-namespace Jellyfin.Plugin.LiveFin.Api;
+namespace Jellyfin.Plugin.JellyLive.Api;
 
 [ApiController]
-[Route("LiveFin")]
-public sealed class LiveFinController : ControllerBase
+[Route("JellyLive")]
+public sealed class JellyLiveController : ControllerBase
 {
     private readonly M3uCategoryService _categoryService;
     private readonly XmltvEpgService _epgService;
 
-    public LiveFinController(M3uCategoryService categoryService, XmltvEpgService epgService)
+    public JellyLiveController(M3uCategoryService categoryService, XmltvEpgService epgService)
     {
         _categoryService = categoryService;
         _epgService = epgService;
@@ -16,17 +16,17 @@ public sealed class LiveFinController : ControllerBase
     [HttpGet("app.js")]
     [AllowAnonymous]
     [Produces("application/javascript")]
-    public IActionResult GetScript() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.app.js", "application/javascript; charset=utf-8");
+    public IActionResult GetScript() => ServeEmbedded("Jellyfin.Plugin.JellyLive.Web.app.js", "application/javascript; charset=utf-8");
 
     [HttpGet("app.css")]
     [AllowAnonymous]
     [Produces("text/css")]
-    public IActionResult GetStyles() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.app.css", "text/css; charset=utf-8");
+    public IActionResult GetStyles() => ServeEmbedded("Jellyfin.Plugin.JellyLive.Web.app.css", "text/css; charset=utf-8");
 
     [HttpGet("logo.png")]
     [AllowAnonymous]
     [Produces("image/png")]
-    public IActionResult GetLogo() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.logo.png", "image/png");
+    public IActionResult GetLogo() => ServeEmbedded("Jellyfin.Plugin.JellyLive.Web.logo.png", "image/png");
 
     [HttpGet("bootstrap")]
     [Authorize]

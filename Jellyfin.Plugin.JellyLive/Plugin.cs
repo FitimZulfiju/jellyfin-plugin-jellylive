@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.LiveFin;
+namespace Jellyfin.Plugin.JellyLive;
 
 public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
@@ -12,7 +12,7 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public static Plugin? Instance { get; private set; }
 
-    public override string Name => "LiveFin";
+    public override string Name => "JellyLive";
 
     public override Guid Id => PluginGuid;
 
@@ -25,7 +25,7 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = Name,
-                DisplayName = "LiveFin",
+                DisplayName = "JellyLive",
                 EnableInMainMenu = true,
                 MenuIcon = "live_tv",
                 EmbeddedResourcePath = string.Format(

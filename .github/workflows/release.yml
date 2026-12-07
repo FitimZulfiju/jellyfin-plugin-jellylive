@@ -35,7 +35,7 @@ jobs:
 
       - name: Build Release DLL
         run: |
-          dotnet build Jellyfin.Plugin.LiveFin/Jellyfin.Plugin.LiveFin.csproj \
+          dotnet build Jellyfin.Plugin.JellyLive/Jellyfin.Plugin.JellyLive.csproj \
             -c Release \
             -p:Version=${{ steps.ver.outputs.version }} \
             -p:AssemblyVersion=${{ steps.ver.outputs.version }} \
@@ -45,8 +45,8 @@ jobs:
         id: pkg
         run: |
           mkdir -p dist/pkg
-          cp Jellyfin.Plugin.LiveFin/bin/Release/net10.0/Jellyfin.Plugin.LiveFin.dll dist/pkg/
-          ZIP_NAME="livefin_${{ steps.ver.outputs.version }}.zip"
+          cp Jellyfin.Plugin.JellyLive/bin/Release/net10.0/Jellyfin.Plugin.JellyLive.dll dist/pkg/
+          ZIP_NAME="jellylive_${{ steps.ver.outputs.version }}.zip"
           (cd dist/pkg && zip -r "../${ZIP_NAME}" .)
           CHECKSUM=$(md5sum "dist/${ZIP_NAME}" | awk '{print $1}')
           echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"

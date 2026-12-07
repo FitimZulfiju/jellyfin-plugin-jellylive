@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/logo.png" alt="LiveFin Logo" width="128" height="128" />
+  <img src="assets/logo.png" alt="JellyLive Logo" width="128" height="128" />
 </p>
 
-<h1 align="center">LiveFin</h1>
+<h1 align="center">JellyLive</h1>
 
-**LiveFin** is a compiled C# (`.NET 10`) Jellyfin plugin that replaces Jellyfin's default Live TV screen with a fast, theme-adaptive **Xtream / TiviMate-style** interface — while staying 100% native to Jellyfin under the hood.
+**JellyLive** is a compiled C# (`.NET 10`) Jellyfin plugin that replaces Jellyfin's default Live TV screen with a fast, theme-adaptive **Xtream / TiviMate-style** interface — while staying 100% native to Jellyfin under the hood.
 
 No extra containers, no separate login, no custom transcoder, and zero conflicts with other Jellyfin UI plugins.
 
@@ -21,16 +21,16 @@ No extra containers, no separate login, no custom transcoder, and zero conflicts
 ## Screenshots
 
 ### Live TV — 3-Pane Xtream-Style View
-![LiveFin Live TV](assets/screenshots/live-tv.png)
+![JellyLive Live TV](assets/screenshots/live-tv.png)
 
 ### VOD — Resizable 50/50 Poster Grid & Inline Player
-![LiveFin VOD](assets/screenshots/vod.png)
+![JellyLive VOD](assets/screenshots/vod.png)
 
 ### EPG Guide — 6-Hour Horizontal Timeline
-![LiveFin EPG Guide](assets/screenshots/epg-guide.png)
+![JellyLive EPG Guide](assets/screenshots/epg-guide.png)
 
 ### Admin Settings — Live Diagnostics, Presets & Native Refresh Actions
-![LiveFin Settings](assets/screenshots/settings.png)
+![JellyLive Settings](assets/screenshots/settings.png)
 
 ## Requirements
 
@@ -43,40 +43,40 @@ No extra containers, no separate login, no custom transcoder, and zero conflicts
 ### Option 1: Jellyfin Plugin Repository (1-Click, once published)
 1. In Jellyfin, open **Dashboard → Plugins → Manage Repositories** and add:
    ```text
-   https://raw.githubusercontent.com/FitimZulfiju/jellyfin-plugin-livefin/main/manifest.json
+   https://raw.githubusercontent.com/FitimZulfiju/jellyfin-plugin-jellylive/main/manifest.json
    ```
-2. Open **Catalog**, find **LiveFin**, click **Install**, and restart Jellyfin.
+2. Open **Catalog**, find **JellyLive**, click **Install**, and restart Jellyfin.
 3. Hard-refresh Jellyfin Web (`Ctrl+Shift+R`) and open **Live TV**.
 
 ### Option 2: Build & Sideload Locally
 ```bash
-dotnet build Jellyfin.Plugin.LiveFin/Jellyfin.Plugin.LiveFin.csproj -c Release
+dotnet build Jellyfin.Plugin.JellyLive/Jellyfin.Plugin.JellyLive.csproj -c Release
 ```
-Copy `Jellyfin.Plugin.LiveFin/bin/Release/net10.0/Jellyfin.Plugin.LiveFin.dll` into:
+Copy `Jellyfin.Plugin.JellyLive/bin/Release/net10.0/Jellyfin.Plugin.JellyLive.dll` into:
 ```text
-<jellyfin-config>/plugins/LiveFin_0.4.6.0/
+<jellyfin-config>/plugins/JellyLive_0.4.6.0/
 ```
 Restart Jellyfin and hard-refresh the browser (`Ctrl+Shift+R`).
 
 ## Feedback
 
-LiveFin is under active development and I want to hear from you:
+JellyLive is under active development and I want to hear from you:
 
-- Found a bug? Open an issue: https://github.com/FitimZulfiju/jellyfin-plugin-livefin/issues
+- Found a bug? Open an issue: https://github.com/FitimZulfiju/jellyfin-plugin-jellylive/issues
 - Want a feature? Open a feature request there too.
-- Questions or ideas? Start a discussion: https://github.com/FitimZulfiju/jellyfin-plugin-livefin/discussions
+- Questions or ideas? Start a discussion: https://github.com/FitimZulfiju/jellyfin-plugin-jellylive/discussions
 
 If you like it, starring the repo helps other people find it.
 
 ## Configuration
 
-Open **Dashboard → Plugins → LiveFin** to configure:
+Open **Dashboard → Plugins → JellyLive** to configure:
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **Enable LiveFin UI** | `true` | Toggle LiveFin injection on or off (applies live without restarting Jellyfin). |
-| **Open LiveFin by default on Live TV** | `true` | Opens LiveFin automatically on `#/livetv` (users can still click **Classic View** anytime). |
-| **Default Tab** | `Live TV` | Landing tab when opening LiveFin (`Live TV`, `VOD`, or `EPG Guide`). |
+| **Enable JellyLive UI** | `true` | Toggle JellyLive injection on or off (applies live without restarting Jellyfin). |
+| **Open JellyLive by default on Live TV** | `true` | Opens JellyLive automatically on `#/livetv` (users can still click **Classic View** anytime). |
+| **Default Tab** | `Live TV` | Landing tab when opening JellyLive (`Live TV`, `VOD`, or `EPG Guide`). |
 | **Show VOD Tab** | `true` | Toggle the 50/50 split VOD browser tab. |
 | **VOD Tab Libraries** | `IPTV / VOD libraries only` | Keeps native Jellyfin Movies/Shows separate from IPTV VOD by default; optionally switch to **All Movie & TV libraries** or **Custom library names**. |
 | **Show EPG Guide Tab** | `true` | Toggle the 6-hour horizontal TV Guide tab. |
@@ -98,10 +98,10 @@ Use the built-in action bar (**Refresh M3U Categories**, **Refresh Fallback EPG*
 ## Architecture
 
 ```text
-Jellyfin.Plugin.LiveFin/
+Jellyfin.Plugin.JellyLive/
 ├── Plugin.cs                             # BasePlugin<PluginConfiguration> + Dashboard menu registration
 ├── PluginServiceRegistrator.cs           # DI registration (M3U categories, XMLTV EPG, FileTransformation)
-├── Api/LiveFinController.cs              # /LiveFin/bootstrap, /epg, /status, /refresh-*, /app.js, /app.css, /logo.png
+├── Api/JellyLiveController.cs              # /JellyLive/bootstrap, /epg, /status, /refresh-*, /app.js, /app.css, /logo.png
 ├── Configuration/
 │   ├── PluginConfiguration.cs            # Plugin settings model
 │   └── configPage.html                   # 2-column Jellyfin Dashboard configuration page
@@ -112,7 +112,7 @@ Jellyfin.Plugin.LiveFin/
 └── Web/
     ├── app.js                            # Self-contained Live TV, VOD, and EPG frontend
     ├── app.css                           # Scoped (.lf-*) theme-adaptive styles
-    └── logo.png                          # Embedded LiveFin logo mark
+    └── logo.png                          # Embedded JellyLive logo mark
 ```
 
 ## Contributing

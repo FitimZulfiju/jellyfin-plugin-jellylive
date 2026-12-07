@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in LiveFin isn't working as expected
+about: Something in JellyLive isn't working as expected
 title: "[Bug] "
 labels: bug
 ---
@@ -11,7 +11,7 @@ labels: bug
 2.
 3.
 ## Setup
-- LiveFin version:
+- JellyLive version:
 - Jellyfin Server version:
 - File Transformation plugin version:
 - Tuner setup (e.g. Dispatcharr / Threadfin / xTeVe / raw M3U):

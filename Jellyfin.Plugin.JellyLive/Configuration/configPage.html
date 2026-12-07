@@ -3,27 +3,27 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>LiveFin</title>
+  <title>JellyLive</title>
 </head>
 
 <body>
-  <div id="LiveFinConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+  <div id="JellyLiveConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
     data-require="emby-input,emby-button,emby-checkbox,emby-select">
     <style>
-      #LiveFinConfigPage [data-role="content"],
-      #LiveFinConfigPage .content-primary,
-      #LiveFinConfigPage #LiveFinConfigForm,
-      #LiveFinConfigPage form,
-      #LiveFinConfigPage .sectionTitleContainer,
-      #LiveFinConfigPage #LiveFinStatusBox,
-      #LiveFinConfigPage .lf-cfg-grid,
-      #LiveFinConfigPage .lf-cfg-actions {
+      #JellyLiveConfigPage [data-role="content"],
+      #JellyLiveConfigPage .content-primary,
+      #JellyLiveConfigPage #JellyLiveConfigForm,
+      #JellyLiveConfigPage form,
+      #JellyLiveConfigPage .sectionTitleContainer,
+      #JellyLiveConfigPage #JellyLiveStatusBox,
+      #JellyLiveConfigPage .lf-cfg-grid,
+      #JellyLiveConfigPage .lf-cfg-actions {
         max-width: 100% !important;
         width: 100% !important;
         box-sizing: border-box;
       }
 
-      #LiveFinConfigPage .sectionTitleContainer {
+      #JellyLiveConfigPage .sectionTitleContainer {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -32,7 +32,7 @@
         margin-bottom: 14px;
       }
 
-      #LiveFinConfigPage #LiveFinStatusBox {
+      #JellyLiveConfigPage #JellyLiveStatusBox {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -47,7 +47,7 @@
         line-height: 1.45;
       }
 
-      #LiveFinConfigPage .lf-cfg-grid {
+      #JellyLiveConfigPage .lf-cfg-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
@@ -55,7 +55,7 @@
         width: 100%;
       }
 
-      #LiveFinConfigPage .lf-cfg-actions-row {
+      #JellyLiveConfigPage .lf-cfg-actions-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -64,21 +64,21 @@
         width: 100%;
       }
 
-      #LiveFinConfigPage .lf-cfg-actions-group {
+      #JellyLiveConfigPage .lf-cfg-actions-group {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 10px;
       }
 
-      #LiveFinConfigPage .lf-cfg-card {
+      #JellyLiveConfigPage .lf-cfg-card {
         padding: 18px 20px;
         border-radius: 10px;
         background: rgba(128, 128, 128, 0.08);
         border: 1px solid rgba(148, 163, 184, 0.16);
       }
 
-      #LiveFinConfigPage .lf-cfg-card-title {
+      #JellyLiveConfigPage .lf-cfg-card-title {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -90,20 +90,20 @@
         opacity: 0.85;
       }
 
-      #LiveFinConfigPage .lf-cfg-ico {
+      #JellyLiveConfigPage .lf-cfg-ico {
         width: 15px;
         height: 15px;
         flex: 0 0 auto;
         vertical-align: -2px;
       }
 
-      #LiveFinConfigPage .lf-cfg-btn-inner {
+      #JellyLiveConfigPage .lf-cfg-btn-inner {
         display: inline-flex;
         align-items: center;
         gap: 7px;
       }
 
-      #LiveFinConfigPage .lf-spin {
+      #JellyLiveConfigPage .lf-spin {
         animation: lf-cfg-spin 0.9s linear infinite;
       }
 
@@ -112,7 +112,7 @@
         to { transform: rotate(360deg); }
       }
 
-      #LiveFinConfigPage .lf-cfg-actions {
+      #JellyLiveConfigPage .lf-cfg-actions {
         margin-top: 18px;
         padding: 14px 18px;
         border-radius: 10px;
@@ -121,27 +121,27 @@
       }
 
       @media (max-width: 860px) {
-        #LiveFinConfigPage .lf-cfg-grid {
+        #JellyLiveConfigPage .lf-cfg-grid {
           grid-template-columns: 1fr;
         }
       }
     </style>
     <div data-role="content">
       <div class="content-primary">
-        <form id="LiveFinConfigForm">
+        <form id="JellyLiveConfigForm">
           <div class="sectionTitleContainer">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="/LiveFin/logo.png" alt="LiveFin"
+              <img src="/JellyLive/logo.png" alt="JellyLive"
                 style="width:44px;height:44px;border-radius:10px;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,0.35);flex:0 0 auto;" />
               <div>
-                <h2 class="sectionTitle" style="margin:0;">LiveFin</h2>
+                <h2 class="sectionTitle" style="margin:0;">JellyLive</h2>
                 <div style="font-size:0.88rem;opacity:0.78;margin-top:2px;">Theme-adaptive Xtream / TiviMate-style Live TV, VOD, and 6-hour EPG UI for Jellyfin.</div>
               </div>
             </div>
           </div>
 
-          <div id="LiveFinStatusBox">
-            Loading LiveFin status…
+          <div id="JellyLiveStatusBox">
+            Loading JellyLive status…
           </div>
 
           <div class="lf-cfg-grid">
@@ -153,26 +153,26 @@
 
               <div class="checkboxContainer checkboxContainer-withDescription">
                 <label class="emby-checkbox-label">
-                  <input id="LiveFinEnabled" type="checkbox" is="emby-checkbox" />
-                  <span>Enable LiveFin UI</span>
+                  <input id="JellyLiveEnabled" type="checkbox" is="emby-checkbox" />
+                  <span>Enable JellyLive UI</span>
                 </label>
-                <div class="fieldDescription">Injects the LiveFin interface into Jellyfin Web (requires File
+                <div class="fieldDescription">Injects the JellyLive interface into Jellyfin Web (requires File
                   Transformation plugin).</div>
               </div>
 
               <div class="checkboxContainer checkboxContainer-withDescription">
                 <label class="emby-checkbox-label">
-                  <input id="LiveFinReplaceDefault" type="checkbox" is="emby-checkbox" />
-                  <span>Open LiveFin by default on Live TV</span>
+                  <input id="JellyLiveReplaceDefault" type="checkbox" is="emby-checkbox" />
+                  <span>Open JellyLive by default on Live TV</span>
                 </label>
-                <div class="fieldDescription">Automatically opens LiveFin on <code>#/livetv</code>. Admin Live TV
+                <div class="fieldDescription">Automatically opens JellyLive on <code>#/livetv</code>. Admin Live TV
                   (<code>#/dashboard/livetv</code>) is never modified, and users can switch to Classic View anytime.
                 </div>
               </div>
 
               <div class="selectContainer">
-                <label class="selectLabel" for="LiveFinDefaultTab">Default Tab</label>
-                <select is="emby-select" id="LiveFinDefaultTab" class="emby-select-withcolor emby-select">
+                <label class="selectLabel" for="JellyLiveDefaultTab">Default Tab</label>
+                <select is="emby-select" id="JellyLiveDefaultTab" class="emby-select-withcolor emby-select">
                   <option value="live">Live TV</option>
                   <option value="vod">VOD</option>
                   <option value="epg">EPG Guide</option>
@@ -181,16 +181,16 @@
 
               <div class="checkboxContainer checkboxContainer-withDescription">
                 <label class="emby-checkbox-label">
-                  <input id="LiveFinShowVod" type="checkbox" is="emby-checkbox" />
+                  <input id="JellyLiveShowVod" type="checkbox" is="emby-checkbox" />
                   <span>Show VOD Tab</span>
                 </label>
-                <div class="fieldDescription">Displays your chosen Jellyfin Movie &amp; Series libraries in LiveFin's
+                <div class="fieldDescription">Displays your chosen Jellyfin Movie &amp; Series libraries in JellyLive's
                   50/50 split browser.</div>
               </div>
 
               <div class="selectContainer">
-                <label class="selectLabel" for="LiveFinVodLibraryMode">VOD Tab Libraries</label>
-                <select is="emby-select" id="LiveFinVodLibraryMode" class="emby-select-withcolor emby-select">
+                <label class="selectLabel" for="JellyLiveVodLibraryMode">VOD Tab Libraries</label>
+                <select is="emby-select" id="JellyLiveVodLibraryMode" class="emby-select-withcolor emby-select">
                   <option value="iptv_only">IPTV / VOD libraries only (Recommended)</option>
                   <option value="all">All Jellyfin Movie &amp; TV libraries</option>
                   <option value="custom">Custom library names</option>
@@ -199,10 +199,10 @@
                   in.</div>
               </div>
 
-              <div class="inputContainer" id="LiveFinCustomVodContainer" style="display:none;">
-                <label class="inputLabel inputLabelUnfocused" for="LiveFinCustomVodLibraries">Custom VOD Library Names
+              <div class="inputContainer" id="JellyLiveCustomVodContainer" style="display:none;">
+                <label class="inputLabel inputLabelUnfocused" for="JellyLiveCustomVodLibraries">Custom VOD Library Names
                   (comma-separated)</label>
-                <input id="LiveFinCustomVodLibraries" type="text" is="emby-input"
+                <input id="JellyLiveCustomVodLibraries" type="text" is="emby-input"
                   placeholder="e.g. IPTV Movies, IPTV Series, Xtream VOD" />
                 <div class="fieldDescription">Exact Jellyfin library names to include in the VOD tab
                   (case-insensitive).</div>
@@ -210,7 +210,7 @@
 
               <div class="checkboxContainer checkboxContainer-withDescription" style="margin-bottom:0;">
                 <label class="emby-checkbox-label">
-                  <input id="LiveFinShowEpg" type="checkbox" is="emby-checkbox" />
+                  <input id="JellyLiveShowEpg" type="checkbox" is="emby-checkbox" />
                   <span>Show EPG Guide Tab</span>
                 </label>
                 <div class="fieldDescription">Displays the 6-hour horizontal TV Guide timeline.</div>
@@ -224,25 +224,25 @@
               </div>
 
               <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="LiveFinPinned">Pinned Categories (optional,
+                <label class="inputLabel inputLabelUnfocused" for="JellyLivePinned">Pinned Categories (optional,
                   comma-separated)</label>
-                <input id="LiveFinPinned" type="text" is="emby-input" placeholder="e.g. Sports, Cinema, UK/US, ALB, DK" />
+                <input id="JellyLivePinned" type="text" is="emby-input" placeholder="e.g. Sports, Cinema, UK/US, ALB, DK" />
                 <div class="fieldDescription">Matching M3U categories will appear at the top of the Live TV category
                   list.</div>
               </div>
 
               <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="LiveFinCacheMinutes">M3U Category Cache
+                <label class="inputLabel inputLabelUnfocused" for="JellyLiveCacheMinutes">M3U Category Cache
                   (minutes)</label>
-                <input id="LiveFinCacheMinutes" type="number" min="1" max="1440" is="emby-input" />
+                <input id="JellyLiveCacheMinutes" type="number" min="1" max="1440" is="emby-input" />
                 <div class="fieldDescription">How long parsed M3U <code>group-title</code> categories are cached in
                   memory.</div>
               </div>
 
               <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="LiveFinFallbackXmltv">Fallback XMLTV EPG URLs
+                <label class="inputLabel inputLabelUnfocused" for="JellyLiveFallbackXmltv">Fallback XMLTV EPG URLs
                   (optional, one per line — supports .xml and .xml.gz)</label>
-                <div id="LiveFinEpgPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;">
+                <div id="JellyLiveEpgPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;">
                   <button type="button" class="raised emby-button lf-epg-preset"
                     data-url="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz">+ UK</button>
                   <button type="button" class="raised emby-button lf-epg-preset"
@@ -260,7 +260,7 @@
                   <button type="button" class="raised emby-button lf-epg-preset"
                     data-url="https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz">+ IT</button>
                 </div>
-                <textarea id="LiveFinFallbackXmltv" rows="5"
+                <textarea id="JellyLiveFallbackXmltv" rows="5"
                   style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(0,0,0,0.2);color:inherit;font-family:monospace;font-size:0.84rem;"
                   placeholder="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz&#10;https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz"></textarea>
                 <div class="fieldDescription">Used automatically whenever Jellyfin's built-in Live TV guide has no
@@ -273,9 +273,9 @@
               </div>
 
               <div class="inputContainer" style="margin-bottom:0;">
-                <label class="inputLabel inputLabelUnfocused" for="LiveFinEpgCacheMinutes">Fallback EPG Cache
+                <label class="inputLabel inputLabelUnfocused" for="JellyLiveEpgCacheMinutes">Fallback EPG Cache
                   (minutes)</label>
-                <input id="LiveFinEpgCacheMinutes" type="number" min="5" max="1440" is="emby-input" />
+                <input id="JellyLiveEpgCacheMinutes" type="number" min="5" max="1440" is="emby-input" />
                 <div class="fieldDescription">How long fallback XMLTV feeds stay cached in memory.</div>
               </div>
             </div>
@@ -287,26 +287,26 @@
                 <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Save</span></span>
               </button>
               <div class="lf-cfg-actions-group">
-                <button is="emby-button" type="button" id="LiveFinRefreshCategories" class="raised">
+                <button is="emby-button" type="button" id="JellyLiveRefreshCategories" class="raised">
                   <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="lf-btn-text">Refresh M3U Categories</span></span>
                 </button>
-                <button is="emby-button" type="button" id="LiveFinRefreshEpg" class="raised">
+                <button is="emby-button" type="button" id="JellyLiveRefreshEpg" class="raised">
                   <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="lf-btn-text">Refresh Fallback EPG</span></span>
                 </button>
-                <button is="emby-button" type="button" id="LiveFinRefreshLiveTv" class="raised">
+                <button is="emby-button" type="button" id="JellyLiveRefreshLiveTv" class="raised">
                   <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg><span class="lf-btn-text">Refresh Jellyfin Live TV</span></span>
                 </button>
-                <button is="emby-button" type="button" id="LiveFinScanLibraries" class="raised">
+                <button is="emby-button" type="button" id="JellyLiveScanLibraries" class="raised">
                   <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="lf-btn-text">Scan Jellyfin Libraries</span></span>
                 </button>
               </div>
             </div>
-            <div id="LiveFinActionStatus"
+            <div id="JellyLiveActionStatus"
               style="display:none;margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(128,128,128,0.12);font-size:0.88rem;line-height:1.45;">
-              <div id="LiveFinActionText"></div>
-              <div id="LiveFinActionBarWrap"
+              <div id="JellyLiveActionText"></div>
+              <div id="JellyLiveActionBarWrap"
                 style="display:none;margin-top:6px;height:6px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
-                <div id="LiveFinActionBar"
+                <div id="JellyLiveActionBar"
                   style="height:100%;width:0%;background:#00a4dc;transition:width 250ms ease;"></div>
               </div>
             </div>
@@ -318,7 +318,7 @@
     <script type="text/javascript">
       (function () {
         const pluginId = "7f4c9a2e-3b18-4d6f-9e52-8a1c6d4b2f90";
-        const page = document.querySelector("#LiveFinConfigPage");
+        const page = document.querySelector("#JellyLiveConfigPage");
         const activePollers = [];
 
         function clearPollers() {
@@ -332,10 +332,10 @@
         const SVG_ERR = '<svg class="lf-cfg-ico" style="color:#ef4444" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
 
         function setActionStatus(text, opts) {
-          const box = page.querySelector("#LiveFinActionStatus");
-          const label = page.querySelector("#LiveFinActionText");
-          const wrap = page.querySelector("#LiveFinActionBarWrap");
-          const bar = page.querySelector("#LiveFinActionBar");
+          const box = page.querySelector("#JellyLiveActionStatus");
+          const label = page.querySelector("#JellyLiveActionText");
+          const wrap = page.querySelector("#JellyLiveActionBarWrap");
+          const bar = page.querySelector("#JellyLiveActionBar");
           if (!box || !label) return;
           box.style.display = "";
           const state = (opts && opts.state) || "running";
@@ -450,63 +450,63 @@
         page.addEventListener("pagehide", clearPollers);
 
         function loadStatus() {
-          const box = page.querySelector("#LiveFinStatusBox");
+          const box = page.querySelector("#JellyLiveStatusBox");
           ApiClient.ajax({
             type: "GET",
-            url: ApiClient.getUrl("LiveFin/status"),
+            url: ApiClient.getUrl("JellyLive/status"),
             dataType: "json"
           }).then(function (s) {
             box.innerHTML =
-              "<span><strong>LiveFin v" + (s.version || "") + "</strong></span>" +
+              "<span><strong>JellyLive v" + (s.version || "") + "</strong></span>" +
               "<span>M3U Index: <strong>" + (s.channelCount || 0) + "</strong> channels across <strong>" + (s.categoryCount || 0) + "</strong> categories</span>" +
               "<span>Fallback XMLTV EPG: <strong>" + (s.epgProgramCount || 0) + "</strong> programs across <strong>" + (s.epgChannelCount || 0) + "</strong> channels (" + (s.epgFeedCount || 0) + " feed(s))</span>";
           }).catch(function () {
-            box.textContent = "Could not load LiveFin status.";
+            box.textContent = "Could not load JellyLive status.";
           });
         }
 
         function syncCustomVodVisibility() {
-          const mode = page.querySelector("#LiveFinVodLibraryMode").value || "iptv_only";
-          page.querySelector("#LiveFinCustomVodContainer").style.display = mode === "custom" ? "" : "none";
+          const mode = page.querySelector("#JellyLiveVodLibraryMode").value || "iptv_only";
+          page.querySelector("#JellyLiveCustomVodContainer").style.display = mode === "custom" ? "" : "none";
         }
 
-        page.querySelector("#LiveFinVodLibraryMode").addEventListener("change", syncCustomVodVisibility);
+        page.querySelector("#JellyLiveVodLibraryMode").addEventListener("change", syncCustomVodVisibility);
 
         page.addEventListener("pageshow", function () {
           Dashboard.showLoadingMsg();
           ApiClient.getPluginConfiguration(pluginId).then(function (config) {
-            page.querySelector("#LiveFinEnabled").checked = config.Enabled !== false;
-            page.querySelector("#LiveFinReplaceDefault").checked = config.ReplaceDefaultLiveTvView !== false;
-            page.querySelector("#LiveFinDefaultTab").value = config.DefaultTab || "live";
-            page.querySelector("#LiveFinShowVod").checked = config.ShowVodTab !== false;
-            page.querySelector("#LiveFinVodLibraryMode").value = config.VodLibraryMode || "iptv_only";
-            page.querySelector("#LiveFinCustomVodLibraries").value = config.CustomVodLibraries || "";
+            page.querySelector("#JellyLiveEnabled").checked = config.Enabled !== false;
+            page.querySelector("#JellyLiveReplaceDefault").checked = config.ReplaceDefaultLiveTvView !== false;
+            page.querySelector("#JellyLiveDefaultTab").value = config.DefaultTab || "live";
+            page.querySelector("#JellyLiveShowVod").checked = config.ShowVodTab !== false;
+            page.querySelector("#JellyLiveVodLibraryMode").value = config.VodLibraryMode || "iptv_only";
+            page.querySelector("#JellyLiveCustomVodLibraries").value = config.CustomVodLibraries || "";
             syncCustomVodVisibility();
-            page.querySelector("#LiveFinShowEpg").checked = config.ShowEpgTab !== false;
-            page.querySelector("#LiveFinCacheMinutes").value = config.CategoryCacheMinutes || 30;
-            page.querySelector("#LiveFinPinned").value = config.PinnedCategories || "";
-            page.querySelector("#LiveFinFallbackXmltv").value = config.FallbackXmltvUrls || "";
-            page.querySelector("#LiveFinEpgCacheMinutes").value = config.EpgCacheMinutes || 120;
+            page.querySelector("#JellyLiveShowEpg").checked = config.ShowEpgTab !== false;
+            page.querySelector("#JellyLiveCacheMinutes").value = config.CategoryCacheMinutes || 30;
+            page.querySelector("#JellyLivePinned").value = config.PinnedCategories || "";
+            page.querySelector("#JellyLiveFallbackXmltv").value = config.FallbackXmltvUrls || "";
+            page.querySelector("#JellyLiveEpgCacheMinutes").value = config.EpgCacheMinutes || 120;
             Dashboard.hideLoadingMsg();
             loadStatus();
           });
         });
 
-        page.querySelector("#LiveFinConfigForm").addEventListener("submit", function (e) {
+        page.querySelector("#JellyLiveConfigForm").addEventListener("submit", function (e) {
           e.preventDefault();
           Dashboard.showLoadingMsg();
           ApiClient.getPluginConfiguration(pluginId).then(function (config) {
-            config.Enabled = page.querySelector("#LiveFinEnabled").checked;
-            config.ReplaceDefaultLiveTvView = page.querySelector("#LiveFinReplaceDefault").checked;
-            config.DefaultTab = page.querySelector("#LiveFinDefaultTab").value || "live";
-            config.ShowVodTab = page.querySelector("#LiveFinShowVod").checked;
-            config.VodLibraryMode = page.querySelector("#LiveFinVodLibraryMode").value || "iptv_only";
-            config.CustomVodLibraries = page.querySelector("#LiveFinCustomVodLibraries").value || "";
-            config.ShowEpgTab = page.querySelector("#LiveFinShowEpg").checked;
-            config.CategoryCacheMinutes = parseInt(page.querySelector("#LiveFinCacheMinutes").value, 10) || 30;
-            config.PinnedCategories = page.querySelector("#LiveFinPinned").value || "";
-            config.FallbackXmltvUrls = page.querySelector("#LiveFinFallbackXmltv").value || "";
-            config.EpgCacheMinutes = parseInt(page.querySelector("#LiveFinEpgCacheMinutes").value, 10) || 120;
+            config.Enabled = page.querySelector("#JellyLiveEnabled").checked;
+            config.ReplaceDefaultLiveTvView = page.querySelector("#JellyLiveReplaceDefault").checked;
+            config.DefaultTab = page.querySelector("#JellyLiveDefaultTab").value || "live";
+            config.ShowVodTab = page.querySelector("#JellyLiveShowVod").checked;
+            config.VodLibraryMode = page.querySelector("#JellyLiveVodLibraryMode").value || "iptv_only";
+            config.CustomVodLibraries = page.querySelector("#JellyLiveCustomVodLibraries").value || "";
+            config.ShowEpgTab = page.querySelector("#JellyLiveShowEpg").checked;
+            config.CategoryCacheMinutes = parseInt(page.querySelector("#JellyLiveCacheMinutes").value, 10) || 30;
+            config.PinnedCategories = page.querySelector("#JellyLivePinned").value || "";
+            config.FallbackXmltvUrls = page.querySelector("#JellyLiveFallbackXmltv").value || "";
+            config.EpgCacheMinutes = parseInt(page.querySelector("#JellyLiveEpgCacheMinutes").value, 10) || 120;
             ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
               Dashboard.processPluginConfigurationUpdateResult(result);
               loadStatus();
@@ -517,7 +517,7 @@
         page.querySelectorAll(".lf-epg-preset").forEach(function (btn) {
           btn.addEventListener("click", function () {
             const url = btn.getAttribute("data-url");
-            const ta = page.querySelector("#LiveFinFallbackXmltv");
+            const ta = page.querySelector("#JellyLiveFallbackXmltv");
             const lines = (ta.value || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
             if (lines.indexOf(url) === -1) {
               lines.push(url);
@@ -526,13 +526,13 @@
           });
         });
 
-        page.querySelector("#LiveFinRefreshCategories").addEventListener("click", function () {
+        page.querySelector("#JellyLiveRefreshCategories").addEventListener("click", function () {
           const btn = this;
           setBtnBusy(btn, "⏳ Refreshing…");
           setActionStatus("⏳ Refreshing M3U categories…", { state: "running", progress: 35 });
           ApiClient.ajax({
             type: "POST",
-            url: ApiClient.getUrl("LiveFin/refresh-categories"),
+            url: ApiClient.getUrl("JellyLive/refresh-categories"),
             dataType: "json"
           }).then(function (res) {
             loadStatus();
@@ -547,13 +547,13 @@
           });
         });
 
-        page.querySelector("#LiveFinRefreshEpg").addEventListener("click", function () {
+        page.querySelector("#JellyLiveRefreshEpg").addEventListener("click", function () {
           const btn = this;
           setBtnBusy(btn, "⏳ Loading EPG…");
           setActionStatus("⏳ Downloading & parsing fallback XMLTV EPG feeds…", { state: "running", progress: 35 });
           ApiClient.ajax({
             type: "POST",
-            url: ApiClient.getUrl("LiveFin/refresh-epg"),
+            url: ApiClient.getUrl("JellyLive/refresh-epg"),
             dataType: "json"
           }).then(function (res) {
             loadStatus();
@@ -568,7 +568,7 @@
           });
         });
 
-        page.querySelector("#LiveFinRefreshLiveTv").addEventListener("click", function () {
+        page.querySelector("#JellyLiveRefreshLiveTv").addEventListener("click", function () {
           const btn = this;
           setBtnBusy(btn, "⏳ Starting…");
           setActionStatus("⏳ Starting Jellyfin Live TV Guide refresh…", { state: "running", progress: 10 });
@@ -598,7 +598,7 @@
           });
         });
 
-        page.querySelector("#LiveFinScanLibraries").addEventListener("click", function () {
+        page.querySelector("#JellyLiveScanLibraries").addEventListener("click", function () {
           const btn = this;
           setBtnBusy(btn, "⏳ Scanning…");
           setActionStatus("⏳ Starting Jellyfin library scan…", { state: "running", progress: 10 });

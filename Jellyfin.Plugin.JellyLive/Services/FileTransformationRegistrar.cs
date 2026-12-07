@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.LiveFin.Services;
+namespace Jellyfin.Plugin.JellyLive.Services;
 
 public sealed class FileTransformationRegistrar : IHostedService
 {
@@ -20,7 +20,7 @@ public sealed class FileTransformationRegistrar : IHostedService
 
             if (ftAssembly is null)
             {
-                _logger.LogWarning("LiveFin: Jellyfin.Plugin.FileTransformation was not found. Install File Transformation to auto-inject the LiveFin UI.");
+                _logger.LogWarning("JellyLive: Jellyfin.Plugin.FileTransformation was not found. Install File Transformation to auto-inject the JellyLive UI.");
                 return Task.CompletedTask;
             }
 
@@ -28,7 +28,7 @@ public sealed class FileTransformationRegistrar : IHostedService
             var registerMethod = pluginInterface?.GetMethod("RegisterTransformation");
             if (registerMethod is null)
             {
-                _logger.LogWarning("LiveFin: FileTransformation.PluginInterface.RegisterTransformation method not found.");
+                _logger.LogWarning("JellyLive: FileTransformation.PluginInterface.RegisterTransformation method not found.");
                 return Task.CompletedTask;
             }
 
@@ -42,11 +42,11 @@ public sealed class FileTransformationRegistrar : IHostedService
             };
 
             registerMethod.Invoke(null, [payload]);
-            _logger.LogInformation("LiveFin: registered index.html transformation with File Transformation plugin.");
+            _logger.LogInformation("JellyLive: registered index.html transformation with File Transformation plugin.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "LiveFin: failed to register File Transformation hook.");
+            _logger.LogError(ex, "JellyLive: failed to register File Transformation hook.");
         }
 
         return Task.CompletedTask;
@@ -57,7 +57,7 @@ public sealed class FileTransformationRegistrar : IHostedService
 
 public static class IndexHtmlTransformer
 {
-    private const string Marker = "<!-- LiveFin-UI -->";
+    private const string Marker = "<!-- JellyLive-UI -->";
 
     public static string Transform(object payload)
     {
@@ -76,8 +76,8 @@ public static class IndexHtmlTransformer
         var version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.4.1.0";
         var injection = $"""
             {Marker}
-            <link rel="stylesheet" href="/LiveFin/app.css?v={version}" />
-            <script src="/LiveFin/app.js?v={version}" defer></script>
+            <link rel="stylesheet" href="/JellyLive/app.css?v={version}" />
+            <script src="/JellyLive/app.js?v={version}" defer></script>
             """;
 
         var closeBody = contents.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);

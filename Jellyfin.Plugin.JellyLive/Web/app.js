@@ -1,6 +1,6 @@
 (() => {
-  if (window.__livefinLoaded) return;
-  window.__livefinLoaded = true;
+  if (window.__jellyliveLoaded) return;
+  window.__jellyliveLoaded = true;
 
   const CAT_ALL = "__ALL__";
   const CAT_FAV = "__FAV__";
@@ -145,7 +145,7 @@
     }
     if (!accent) accent = "#00a4dc";
 
-    // 4. Apply tokens to root so LiveFin + details modal + reopen pill stay 100% consistent
+    // 4. Apply tokens to root so JellyLive + details modal + reopen pill stay 100% consistent
     const targets = [rootEl, detailsModalEl, reopenPill].filter(Boolean);
     for (const el of targets) {
       el.style.setProperty("--lf-bg", bgColor);
@@ -182,7 +182,7 @@
   function recentsKey() {
     const api = getApi();
     const uid = api?.getCurrentUserId?.() || "anon";
-    return `livefin:recents:${uid}`;
+    return `jellylive:recents:${uid}`;
   }
 
   function getRecents() {
@@ -318,7 +318,7 @@
   async function startJellyfinHls({ itemId, videoEl, hlsKey, sessionKey, onStatus, autoOpenLive }) {
     const api = getApi();
     const userId = api?.getCurrentUserId?.();
-    const deviceId = api?.deviceId?.() || `livefin-${Date.now()}`;
+    const deviceId = api?.deviceId?.() || `jellylive-${Date.now()}`;
     if (!api || !userId) {
       onStatus("Sign in to Jellyfin to watch.");
       return;
@@ -331,7 +331,7 @@
         UserId: userId,
         AutoOpenLiveStream: !!autoOpenLive,
         DeviceProfile: {
-          Name: "LiveFin Web",
+          Name: "JellyLive Web",
           MaxStreamingBitrate: 30000000,
           TranscodingProfiles: [
             {
@@ -450,7 +450,7 @@
       if (reqId !== state.epgRequestId) return;
       let items = data?.Items || [];
       if (!items.length && state.hasFallbackEpg && channel.Name) {
-        const fb = await apiJson(`LiveFin/epg?names=${encodeURIComponent(channel.Name)}`).catch(() => null);
+        const fb = await apiJson(`JellyLive/epg?names=${encodeURIComponent(channel.Name)}`).catch(() => null);
         const fbList = fb?.programsByKey?.[channel.Name] || [];
         items = fbList.map((p) => ({
           Name: p.Title ?? p.title,
@@ -746,7 +746,7 @@
       }
       if (programsByChannel.size === 0 && state.hasFallbackEpg) {
         const namesParam = channels.map((c) => c.Name).filter(Boolean).join("|");
-        const fb = await apiJson(`LiveFin/epg?names=${encodeURIComponent(namesParam)}`).catch(() => null);
+        const fb = await apiJson(`JellyLive/epg?names=${encodeURIComponent(namesParam)}`).catch(() => null);
         const byKey = fb?.programsByKey || {};
         for (const ch of channels) {
           const list = byKey[ch.Name];
@@ -912,7 +912,7 @@
     if (!libs.length) {
       const grid = rootEl?.querySelector("#lf-vod-grid");
       if (grid) {
-        grid.innerHTML = `<div class="lf-empty">No matching VOD libraries found. Configure <strong>VOD Tab Libraries</strong> in Dashboard → Plugins → LiveFin (or include all Jellyfin libraries).</div>`;
+        grid.innerHTML = `<div class="lf-empty">No matching VOD libraries found. Configure <strong>VOD Tab Libraries</strong> in Dashboard → Plugins → JellyLive (or include all Jellyfin libraries).</div>`;
       }
     }
   }
@@ -1355,17 +1355,17 @@
   function buildUi() {
     if (rootEl) return;
     rootEl = document.createElement("div");
-    rootEl.id = "livefin-root";
+    rootEl.id = "jellylive-root";
     rootEl.hidden = true;
     rootEl.innerHTML = `
       <header class="lf-topbar">
         <button type="button" id="lf-btn-home" class="lf-btn">${ICONS.home}<span>Home</span></button>
         <div class="lf-brand">
-          <img class="lf-brand-logo" src="/LiveFin/logo.png" alt="" />
-          <span>LiveFin</span>
+          <img class="lf-brand-logo" src="/JellyLive/logo.png" alt="" />
+          <span>JellyLive</span>
           <span class="lf-live-dot" title="Idle"></span>
         </div>
-        <nav class="lf-tabs" aria-label="LiveFin sections">
+        <nav class="lf-tabs" aria-label="JellyLive sections">
           <button type="button" class="lf-tab active" data-tab="live">${ICONS.tv}<span>Live TV</span></button>
           <button type="button" class="lf-tab" data-tab="vod">${ICONS.film}<span>VOD</span></button>
           <button type="button" class="lf-tab" data-tab="epg">${ICONS.calendar}<span>EPG Guide</span></button>
@@ -1528,10 +1528,10 @@
     document.body.appendChild(detailsModalEl);
 
     reopenPill = document.createElement("button");
-    reopenPill.id = "livefin-reopen-pill";
+    reopenPill.id = "jellylive-reopen-pill";
     reopenPill.type = "button";
     reopenPill.hidden = true;
-    reopenPill.textContent = "● Open LiveFin TV";
+    reopenPill.textContent = "● Open JellyLive TV";
     reopenPill.addEventListener("click", () => {
       state.classicOverride = false;
       syncVisibility();
@@ -1574,8 +1574,8 @@
     const liveSplit2 = rootEl.querySelector("#lf-live-split-2");
 
     const liveLayout = {
-      catW: Math.max(140, Math.min(380, parseFloat(localStorage.getItem("livefin:liveCatW") || "230") || 230)),
-      chW: Math.max(220, Math.min(620, parseFloat(localStorage.getItem("livefin:liveChW") || "340") || 340)),
+      catW: Math.max(140, Math.min(380, parseFloat(localStorage.getItem("jellylive:liveCatW") || "230") || 230)),
+      chW: Math.max(220, Math.min(620, parseFloat(localStorage.getItem("jellylive:liveChW") || "340") || 340)),
       catCollapsed: false,
       chCollapsed: false,
       stageCollapsed: false,
@@ -1664,12 +1664,12 @@
       (ev) => {
         liveLayout.catCollapsed = false;
         liveLayout.catW = Math.max(140, Math.min(380, Math.round(ev.clientX - liveMain.getBoundingClientRect().left)));
-        try { localStorage.setItem("livefin:liveCatW", String(liveLayout.catW)); } catch { /* noop */ }
+        try { localStorage.setItem("jellylive:liveCatW", String(liveLayout.catW)); } catch { /* noop */ }
       },
       () => {
         liveLayout.catCollapsed = false;
         liveLayout.catW = 230;
-        try { localStorage.setItem("livefin:liveCatW", "230"); } catch { /* noop */ }
+        try { localStorage.setItem("jellylive:liveCatW", "230"); } catch { /* noop */ }
       }
     );
 
@@ -1680,13 +1680,13 @@
         liveLayout.stageCollapsed = false;
         const catRight = liveCatPane.getBoundingClientRect().right + 6;
         liveLayout.chW = Math.max(220, Math.min(620, Math.round(ev.clientX - catRight)));
-        try { localStorage.setItem("livefin:liveChW", String(liveLayout.chW)); } catch { /* noop */ }
+        try { localStorage.setItem("jellylive:liveChW", String(liveLayout.chW)); } catch { /* noop */ }
       },
       () => {
         liveLayout.chCollapsed = false;
         liveLayout.stageCollapsed = false;
         liveLayout.chW = 340;
-        try { localStorage.setItem("livefin:liveChW", "340"); } catch { /* noop */ }
+        try { localStorage.setItem("jellylive:liveChW", "340"); } catch { /* noop */ }
       }
     );
 
@@ -1700,7 +1700,7 @@
     let vodLastSplit = 50;
     let vodCollapsedSide = null; // null | "left" | "right"
 
-    const savedSplit = parseFloat(localStorage.getItem("livefin:vodSplit") || "50");
+    const savedSplit = parseFloat(localStorage.getItem("jellylive:vodSplit") || "50");
     if (Number.isFinite(savedSplit) && savedSplit >= 22 && savedSplit <= 78) {
       vodLastSplit = savedSplit;
     }
@@ -1742,7 +1742,7 @@
 
     splitter.addEventListener("dblclick", () => {
       applyVodSplit(null, 50);
-      try { localStorage.setItem("livefin:vodSplit", "50"); } catch { /* noop */ }
+      try { localStorage.setItem("jellylive:vodSplit", "50"); } catch { /* noop */ }
     });
     splitter.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
@@ -1753,7 +1753,7 @@
         if (!rect.width) return;
         const pct = Math.max(22, Math.min(78, ((moveEv.clientX - rect.left) / rect.width) * 100));
         applyVodSplit(null, Number(pct.toFixed(1)));
-        try { localStorage.setItem("livefin:vodSplit", pct.toFixed(1)); } catch { /* noop */ }
+        try { localStorage.setItem("jellylive:vodSplit", pct.toFixed(1)); } catch { /* noop */ }
       };
       const onUp = () => {
         splitter.classList.remove("dragging");
@@ -1840,23 +1840,56 @@
       });
     };
 
-    bindHorizontalSplitter(liveStage, rootEl.querySelector("#lf-live-hsplit"), "livefin:liveStageSplit", 66);
-    bindHorizontalSplitter(vodStage, rootEl.querySelector("#lf-vod-hsplit"), "livefin:vodStageSplit", 66);
+    bindHorizontalSplitter(liveStage, rootEl.querySelector("#lf-live-hsplit"), "jellylive:liveStageSplit", 66);
+    bindHorizontalSplitter(vodStage, rootEl.querySelector("#lf-vod-hsplit"), "jellylive:vodStageSplit", 66);
 
     rootEl.querySelector("#lf-vod-more").addEventListener("click", () => void loadVodItems(false));
-    rootEl.querySelector("#lf-vod-btn-fs").addEventListener("click", () => {
+      function toggleFullscreen(video) {
+    const box = video.closest(".lf-player-box") || video.parentElement;
+    if (box && box.classList.contains("lf-fake-fullscreen")) {
+      box.classList.remove("lf-fake-fullscreen");
+      return;
+    }
+    if (document.fullscreenElement) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (exit) {
+        const p = exit.call(document);
+        if (p && p.catch) p.catch(() => {});
+      }
+      return;
+    }
+    const tryEl = (el) => {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (!req) return Promise.reject(new Error("no fullscreen"));
+      try {
+        const r = req.call(el);
+        return r && r.catch ? r.catch(() => Promise.reject(new Error("rejected"))) : Promise.resolve();
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    const attempt = (box ? tryEl(box) : Promise.reject(new Error("no box")))
+      .catch(() => tryEl(video))
+      .catch(() => {
+        if (video.webkitEnterFullscreen) {
+          try { video.webkitEnterFullscreen(); return; } catch (e) {}
+        }
+        if (box) box.classList.add("lf-fake-fullscreen");
+      });
+    void attempt;
+  }
+
+  rootEl.querySelector("#lf-vod-btn-fs").addEventListener("click", () => {
       const video = rootEl.querySelector("#lf-vod-video");
       if (!video) return;
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else (video.requestFullscreen || video.webkitEnterFullscreen)?.call(video);
+          toggleFullscreen(video);
     });
     rootEl.querySelector("#lf-btn-prev").addEventListener("click", () => zap(-1));
     rootEl.querySelector("#lf-btn-next").addEventListener("click", () => zap(1));
     rootEl.querySelector("#lf-btn-fs").addEventListener("click", () => {
       const video = rootEl.querySelector("#lf-video");
       if (!video) return;
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else (video.requestFullscreen || video.webkitEnterFullscreen)?.call(video);
+          toggleFullscreen(video);
     });
     rootEl.querySelector("#lf-btn-home").addEventListener("click", () => {
       void stopActiveStream();
@@ -1871,6 +1904,13 @@
     });
 
     window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      const fake = document.querySelector(".lf-fake-fullscreen");
+      if (fake) {
+        fake.classList.remove("lf-fake-fullscreen");
+        return;
+      }
+    }
       if (!rootEl || rootEl.hidden) return;
       if (ev.key === "Escape" && detailsModalEl && !detailsModalEl.hidden) {
         closeDetailsModal();
@@ -1907,7 +1947,7 @@
     state.loading = true;
     try {
       const [boot, chData] = await Promise.all([
-        apiJson("LiveFin/bootstrap").catch(() => null),
+        apiJson("JellyLive/bootstrap").catch(() => null),
         apiJson(
           `LiveTv/Channels?UserId=${encodeURIComponent(userId)}&AddCurrentProgram=true&EnableImages=true&EnableUserData=true&Fields=ChannelInfo,Tags&SortBy=SortName`
         ),
@@ -1939,17 +1979,17 @@
         if (vodTabBtn) vodTabBtn.hidden = !state.showVodTab;
         if (epgTabBtn) epgTabBtn.hidden = !state.showEpgTab;
         if (!state.enabled) {
-          document.documentElement.classList.remove("livefin-active");
+          document.documentElement.classList.remove("jellylive-active");
           if (rootEl) rootEl.hidden = true;
           if (reopenPill) reopenPill.hidden = true;
           return;
         }
         if (!state.replaceDefault && !state.classicOverride) {
-          document.documentElement.classList.remove("livefin-active");
+          document.documentElement.classList.remove("jellylive-active");
           if (rootEl) rootEl.hidden = true;
           if (reopenPill) reopenPill.hidden = false;
         } else if (!state.classicOverride) {
-          document.documentElement.classList.add("livefin-active");
+          document.documentElement.classList.add("jellylive-active");
           syncThemeFromJellyfin();
           if (rootEl) rootEl.hidden = false;
           if (reopenPill) reopenPill.hidden = true;
@@ -1983,7 +2023,7 @@
     state.wasOnLiveTv = onLiveTv;
 
     if (!onLiveTv || !signedIn) {
-      document.documentElement.classList.remove("livefin-active");
+      document.documentElement.classList.remove("jellylive-active");
       if (!rootEl.hidden) {
         void stopActiveStream();
         void stopVodStream();
@@ -1999,7 +2039,7 @@
     }
 
     if (!state.enabled) {
-      document.documentElement.classList.remove("livefin-active");
+      document.documentElement.classList.remove("jellylive-active");
       if (!rootEl.hidden) {
         void stopActiveStream();
         void stopVodStream();
@@ -2011,12 +2051,12 @@
     }
 
     if (state.replaceDefault && !state.classicOverride) {
-      document.documentElement.classList.add("livefin-active");
+      document.documentElement.classList.add("jellylive-active");
       syncThemeFromJellyfin();
       rootEl.hidden = false;
       reopenPill.hidden = true;
     } else {
-      document.documentElement.classList.remove("livefin-active");
+      document.documentElement.classList.remove("jellylive-active");
       rootEl.hidden = true;
       reopenPill.hidden = false;
     }

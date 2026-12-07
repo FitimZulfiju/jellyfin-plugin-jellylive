@@ -1,4 +1,4 @@
-global using Jellyfin.Plugin.LiveFin.Services;
+global using Jellyfin.Plugin.JellyLive.Services;
 global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Mvc;
 global using System.Runtime.Loader;
@@ -11,7 +11,7 @@ global using System.IO.Compression;
 global using System.Xml;
 global using Microsoft.Extensions.Logging;
 global using System.Globalization;
-global using Jellyfin.Plugin.LiveFin.Configuration;
+global using Jellyfin.Plugin.JellyLive.Configuration;
 global using MediaBrowser.Common.Plugins;
 global using MediaBrowser.Model.Plugins;
 global using MediaBrowser.Model.Serialization;

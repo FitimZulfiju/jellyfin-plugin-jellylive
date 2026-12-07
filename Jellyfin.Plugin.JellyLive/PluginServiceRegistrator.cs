@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.LiveFin;
+namespace Jellyfin.Plugin.JellyLive;
 
 public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
 {

@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.LiveFin.Services;
+namespace Jellyfin.Plugin.JellyLive.Services;
 
 public sealed record CategorySnapshot(
     DateTimeOffset UpdatedAt,
@@ -68,7 +68,7 @@ public sealed partial class M3uCategoryService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "LiveFin: unable to read LiveTvOptions from Jellyfin configuration");
+            _logger.LogWarning(ex, "JellyLive: unable to read LiveTvOptions from Jellyfin configuration");
         }
 
         var tuners = liveTvOptions?.TunerHosts?
@@ -89,13 +89,13 @@ public sealed partial class M3uCategoryService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "LiveFin: failed to parse M3U tuner {Url}", tuner.Url);
+                _logger.LogWarning(ex, "JellyLive: failed to parse M3U tuner {Url}", tuner.Url);
             }
         }
 
         var orderedCategories = OrderCategories(categorySet);
         _logger.LogInformation(
-            "LiveFin: indexed {ChannelCount} M3U entries across {CategoryCount} categories from {TunerCount} tuner(s)",
+            "JellyLive: indexed {ChannelCount} M3U entries across {CategoryCount} categories from {TunerCount} tuner(s)",
             channelCount,
             orderedCategories.Count,
             tuners.Count);

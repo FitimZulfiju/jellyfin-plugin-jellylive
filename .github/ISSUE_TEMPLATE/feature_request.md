@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something new for LiveFin
+about: Suggest something new for JellyLive
 title: "[Feature] "
 labels: enhancement
 ---

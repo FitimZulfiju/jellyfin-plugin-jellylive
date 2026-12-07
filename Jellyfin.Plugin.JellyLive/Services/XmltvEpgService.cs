@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.LiveFin.Services;
+namespace Jellyfin.Plugin.JellyLive.Services;
 
 public sealed record EpgProgramDto(
     string Title,
@@ -82,7 +82,7 @@ public sealed class XmltvEpgService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "LiveFin: failed to fetch/parse fallback XMLTV feed {Url}", url);
+                _logger.LogWarning(ex, "JellyLive: failed to fetch/parse fallback XMLTV feed {Url}", url);
             }
         }
 
@@ -92,7 +92,7 @@ public sealed class XmltvEpgService
         }
 
         _logger.LogInformation(
-            "LiveFin: loaded {ProgramCount} fallback EPG programs across {ChannelCount} channel keys from {FeedCount} feed(s)",
+            "JellyLive: loaded {ProgramCount} fallback EPG programs across {ChannelCount} channel keys from {FeedCount} feed(s)",
             totalPrograms,
             byName.Count,
             urls.Count);
