@@ -24,6 +24,17 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public bool ShowVodTab { get; set; } = true;
 
     /// <summary>
+    /// Which Jellyfin Movie/TV libraries appear in the VOD tab:
+    /// "iptv_only" (libraries named IPTV/VOD), "all" (all Movie/TV libraries), or "custom".
+    /// </summary>
+    public string VodLibraryMode { get; set; } = "iptv_only";
+
+    /// <summary>
+    /// Optional comma-separated list of exact library names when VodLibraryMode is "custom".
+    /// </summary>
+    public string CustomVodLibraries { get; set; } = string.Empty;
+
+    /// <summary>
     /// Show the EPG Guide tab inside LiveFin.
     /// </summary>
     public bool ShowEpgTab { get; set; } = true;

@@ -16,6 +16,8 @@
     replaceDefault: true,
     defaultTab: TAB_LIVE,
     showVodTab: true,
+    vodLibraryMode: "iptv_only",
+    customVodLibraries: "",
     showEpgTab: true,
     hasFallbackEpg: false,
     classicOverride: false,
@@ -237,6 +239,22 @@
     return hlsScriptPromise;
   }
 
+  function updateLiveDot() {
+    const dot = rootEl?.querySelector(".lf-live-dot");
+    if (!dot) return;
+    const liveVid = rootEl?.querySelector("#lf-video");
+    const vodVid = rootEl?.querySelector("#lf-vod-video");
+    const livePlaying = !!(liveVid && !liveVid.paused && !liveVid.ended && liveVid.readyState >= 2);
+    const vodPlaying = !!(vodVid && !vodVid.paused && !vodVid.ended && vodVid.readyState >= 2);
+    const active = livePlaying || vodPlaying;
+    dot.classList.toggle("is-playing", active);
+    dot.title = livePlaying
+      ? `Live: ${state.selectedChannel?.Name || "Playing"}`
+      : vodPlaying
+        ? `VOD: ${state.selectedVodItem?.Name || "Playing"}`
+        : "Idle";
+  }
+
   async function teardownSession(hlsKey, sessionKey, videoEl) {
     if (state[hlsKey]) {
       try { state[hlsKey].destroy(); } catch { /* noop */ }
@@ -251,6 +269,7 @@
     }
     const sess = state[sessionKey];
     state[sessionKey] = null;
+    updateLiveDot();
     if (!sess) return;
     try {
       if (sess.playSessionId) {
@@ -832,9 +851,21 @@
     if (!api || !userId) return;
 
     const views = await apiJson(`Users/${encodeURIComponent(userId)}/Views`);
-    const libs = (views?.Items || []).filter((v) =>
+    let libs = (views?.Items || []).filter((v) =>
       ["movies", "tvshows"].includes((v.CollectionType || "").toLowerCase())
     );
+    const mode = (state.vodLibraryMode || "iptv_only").toLowerCase();
+    if (mode === "iptv_only") {
+      libs = libs.filter((v) => /iptv|vod/i.test(v.Name || ""));
+    } else if (mode === "custom") {
+      const allowed = new Set(
+        (state.customVodLibraries || "")
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      );
+      libs = allowed.size ? libs.filter((v) => allowed.has((v.Name || "").trim().toLowerCase())) : [];
+    }
     // Prioritize IPTV / VOD libraries first
     libs.sort((a, b) => {
       const aIptv = /iptv|vod/i.test(a.Name || "") ? 0 : 1;
@@ -855,10 +886,16 @@
       })
     );
     state.vodLibraries = libs;
-    if (!state.vodLibraryId && libs.length) {
-      state.vodLibraryId = libs[0].Id;
+    if (!libs.some((l) => l.Id === state.vodLibraryId)) {
+      state.vodLibraryId = libs.length ? libs[0].Id : null;
     }
     renderVodToolbar();
+    if (!libs.length) {
+      const grid = rootEl?.querySelector("#lf-vod-grid");
+      if (grid) {
+        grid.innerHTML = `<div class="lf-empty">No matching VOD libraries found. Configure <strong>VOD Tab Libraries</strong> in Dashboard → Plugins → LiveFin (or include all Jellyfin libraries).</div>`;
+      }
+    }
   }
 
   function renderVodToolbar() {
@@ -1303,7 +1340,7 @@
       <header class="lf-topbar">
         <button type="button" id="lf-btn-home" class="lf-btn">← Home</button>
         <div class="lf-brand">
-          <span class="lf-live-dot"></span>
+          <span class="lf-live-dot" title="Idle"></span>
           <span>LiveFin</span>
         </div>
         <nav class="lf-tabs" aria-label="LiveFin sections">
@@ -1478,6 +1515,13 @@
       syncVisibility();
     });
     document.body.appendChild(reopenPill);
+
+    for (const vid of [rootEl.querySelector("#lf-video"), rootEl.querySelector("#lf-vod-video")]) {
+      if (!vid) continue;
+      for (const evt of ["playing", "pause", "ended", "emptied"]) {
+        vid.addEventListener(evt, updateLiveDot);
+      }
+    }
 
     for (const btn of rootEl.querySelectorAll(".lf-tab")) {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1852,6 +1896,14 @@
         state.replaceDefault = boot.replaceDefaultLiveTvView !== false;
         state.defaultTab = boot.defaultTab || TAB_LIVE;
         state.showVodTab = boot.showVodTab !== false;
+        const nextVodMode = boot.vodLibraryMode || "iptv_only";
+        const nextCustomVod = boot.customVodLibraries || "";
+        if (nextVodMode !== state.vodLibraryMode || nextCustomVod !== state.customVodLibraries) {
+          state.vodLibraryMode = nextVodMode;
+          state.customVodLibraries = nextCustomVod;
+          state.vodLibraries = [];
+          state.vodLibraryId = null;
+        }
         state.showEpgTab = boot.showEpgTab !== false;
         state.hasFallbackEpg = !!boot.hasFallbackEpg;
         state.categories = Array.isArray(boot.categories) ? boot.categories : [];

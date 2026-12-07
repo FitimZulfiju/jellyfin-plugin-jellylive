@@ -37,6 +37,8 @@ public sealed class LiveFinController : ControllerBase
             replaceDefaultLiveTvView = cfg?.ReplaceDefaultLiveTvView ?? true,
             defaultTab = cfg?.DefaultTab ?? "live",
             showVodTab = cfg?.ShowVodTab ?? true,
+            vodLibraryMode = cfg?.VodLibraryMode ?? "iptv_only",
+            customVodLibraries = cfg?.CustomVodLibraries ?? string.Empty,
             showEpgTab = cfg?.ShowEpgTab ?? true,
             hasFallbackEpg = epg.ProgramCount > 0,
             updatedAt = snapshot.UpdatedAt,

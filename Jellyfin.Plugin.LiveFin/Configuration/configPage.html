@@ -53,8 +53,28 @@
               <input id="LiveFinShowVod" type="checkbox" is="emby-checkbox" />
               <span>Show VOD Tab</span>
             </label>
-            <div class="fieldDescription">Displays Jellyfin Movie &amp; Series libraries (including IPTV VOD libraries)
-              in LiveFin's 50/50 split browser.</div>
+            <div class="fieldDescription">Displays your chosen Jellyfin Movie &amp; Series libraries in LiveFin's 50/50
+              split browser.</div>
+          </div>
+
+          <div class="selectContainer">
+            <label class="selectLabel" for="LiveFinVodLibraryMode">VOD Tab Libraries</label>
+            <select is="emby-select" id="LiveFinVodLibraryMode" class="emby-select-withcolor emby-select">
+              <option value="iptv_only">IPTV / VOD libraries only (Recommended)</option>
+              <option value="all">All Jellyfin Movie &amp; TV libraries</option>
+              <option value="custom">Custom library names</option>
+            </select>
+            <div class="fieldDescription">Keeps regular Jellyfin Movies/Shows separate from IPTV VOD unless you opt in.
+            </div>
+          </div>
+
+          <div class="inputContainer" id="LiveFinCustomVodContainer" style="display:none;">
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinCustomVodLibraries">Custom VOD Library Names
+              (comma-separated)</label>
+            <input id="LiveFinCustomVodLibraries" type="text" is="emby-input"
+              placeholder="e.g. IPTV Movies, IPTV Series, Xtream VOD" />
+            <div class="fieldDescription">Exact Jellyfin library names to include in the VOD tab (case-insensitive).
+            </div>
           </div>
 
           <div class="checkboxContainer checkboxContainer-withDescription">
@@ -105,7 +125,11 @@
               style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(0,0,0,0.2);color:inherit;font-family:monospace;font-size:0.84rem;"
               placeholder="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz&#10;https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz"></textarea>
             <div class="fieldDescription">Used automatically whenever Jellyfin's built-in Live TV guide has no programs
-              for a channel. Channels are matched automatically by normalized name.</div>
+              for a channel. Channels are matched automatically by normalized name.<br />
+              Pattern for other countries: <code>https://epgshare01.online/epgshare01/epg_ripper_&lt;CODE&gt;.xml.gz</code>
+              (e.g. <code>DK1</code>, <code>NL1</code>, <code>SE1</code>, <code>TR1</code>, <code>PL1</code>) — browse
+              all free feeds at <a href="https://epgshare01.online/epgshare01/" target="_blank"
+                rel="noopener noreferrer">epgshare01.online/epgshare01/</a>.</div>
           </div>
 
           <div class="inputContainer">
@@ -124,6 +148,12 @@
             </button>
             <button is="emby-button" type="button" id="LiveFinRefreshEpg" class="raised">
               <span>Refresh Fallback EPG</span>
+            </button>
+            <button is="emby-button" type="button" id="LiveFinRefreshLiveTv" class="raised">
+              <span>Refresh Jellyfin Live TV</span>
+            </button>
+            <button is="emby-button" type="button" id="LiveFinScanLibraries" class="raised">
+              <span>Scan Jellyfin Libraries</span>
             </button>
           </div>
         </form>
@@ -151,6 +181,13 @@
           });
         }
 
+        function syncCustomVodVisibility() {
+          const mode = page.querySelector("#LiveFinVodLibraryMode").value || "iptv_only";
+          page.querySelector("#LiveFinCustomVodContainer").style.display = mode === "custom" ? "" : "none";
+        }
+
+        page.querySelector("#LiveFinVodLibraryMode").addEventListener("change", syncCustomVodVisibility);
+
         page.addEventListener("pageshow", function () {
           Dashboard.showLoadingMsg();
           ApiClient.getPluginConfiguration(pluginId).then(function (config) {
@@ -158,6 +195,9 @@
             page.querySelector("#LiveFinReplaceDefault").checked = config.ReplaceDefaultLiveTvView !== false;
             page.querySelector("#LiveFinDefaultTab").value = config.DefaultTab || "live";
             page.querySelector("#LiveFinShowVod").checked = config.ShowVodTab !== false;
+            page.querySelector("#LiveFinVodLibraryMode").value = config.VodLibraryMode || "iptv_only";
+            page.querySelector("#LiveFinCustomVodLibraries").value = config.CustomVodLibraries || "";
+            syncCustomVodVisibility();
             page.querySelector("#LiveFinShowEpg").checked = config.ShowEpgTab !== false;
             page.querySelector("#LiveFinCacheMinutes").value = config.CategoryCacheMinutes || 30;
             page.querySelector("#LiveFinPinned").value = config.PinnedCategories || "";
@@ -176,6 +216,8 @@
             config.ReplaceDefaultLiveTvView = page.querySelector("#LiveFinReplaceDefault").checked;
             config.DefaultTab = page.querySelector("#LiveFinDefaultTab").value || "live";
             config.ShowVodTab = page.querySelector("#LiveFinShowVod").checked;
+            config.VodLibraryMode = page.querySelector("#LiveFinVodLibraryMode").value || "iptv_only";
+            config.CustomVodLibraries = page.querySelector("#LiveFinCustomVodLibraries").value || "";
             config.ShowEpgTab = page.querySelector("#LiveFinShowEpg").checked;
             config.CategoryCacheMinutes = parseInt(page.querySelector("#LiveFinCacheMinutes").value, 10) || 30;
             config.PinnedCategories = page.querySelector("#LiveFinPinned").value || "";
@@ -229,6 +271,48 @@
           }).catch(function () {
             Dashboard.hideLoadingMsg();
             Dashboard.alert("Failed to refresh fallback XMLTV EPG.");
+          });
+        });
+
+        page.querySelector("#LiveFinRefreshLiveTv").addEventListener("click", function () {
+          Dashboard.showLoadingMsg();
+          ApiClient.ajax({
+            type: "GET",
+            url: ApiClient.getUrl("ScheduledTasks"),
+            dataType: "json"
+          }).then(function (tasks) {
+            const task = (tasks || []).find(function (t) {
+              return t.Key === "RefreshGuide" || /refresh guide/i.test(t.Name || "");
+            });
+            if (!task) {
+              Dashboard.hideLoadingMsg();
+              Dashboard.alert("Could not find Jellyfin's Refresh Guide scheduled task.");
+              return;
+            }
+            return ApiClient.ajax({
+              type: "POST",
+              url: ApiClient.getUrl("ScheduledTasks/Running/" + encodeURIComponent(task.Id))
+            }).then(function () {
+              Dashboard.hideLoadingMsg();
+              Dashboard.alert("Started Jellyfin Live TV Guide refresh.");
+            });
+          }).catch(function () {
+            Dashboard.hideLoadingMsg();
+            Dashboard.alert("Failed to start Jellyfin Live TV Guide refresh.");
+          });
+        });
+
+        page.querySelector("#LiveFinScanLibraries").addEventListener("click", function () {
+          Dashboard.showLoadingMsg();
+          ApiClient.ajax({
+            type: "POST",
+            url: ApiClient.getUrl("Library/Refresh")
+          }).then(function () {
+            Dashboard.hideLoadingMsg();
+            Dashboard.alert("Started Jellyfin library scan.");
+          }).catch(function () {
+            Dashboard.hideLoadingMsg();
+            Dashboard.alert("Failed to start Jellyfin library scan.");
           });
         });
       })();

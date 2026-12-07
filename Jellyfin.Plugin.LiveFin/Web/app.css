@@ -66,8 +66,19 @@ html.livefin-active body {
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  background: rgba(148, 163, 184, 0.45);
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.lf-live-dot.is-playing {
   background: var(--lf-live);
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+  animation: lf-dot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes lf-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.92); }
 }
 
 .lf-tabs {
