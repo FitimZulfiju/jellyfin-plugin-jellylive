@@ -1,0 +1,94 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Extract version from tag
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            VERSION="${VERSION}.0"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Release DLL
+        run: |
+          dotnet build Jellyfin.Plugin.LiveFin/Jellyfin.Plugin.LiveFin.csproj \
+            -c Release \
+            -p:Version=${{ steps.ver.outputs.version }} \
+            -p:AssemblyVersion=${{ steps.ver.outputs.version }} \
+            -p:FileVersion=${{ steps.ver.outputs.version }}
+
+      - name: Package plugin zip & compute MD5
+        id: pkg
+        run: |
+          mkdir -p dist/pkg
+          cp Jellyfin.Plugin.LiveFin/bin/Release/net10.0/Jellyfin.Plugin.LiveFin.dll dist/pkg/
+          ZIP_NAME="livefin_${{ steps.ver.outputs.version }}.zip"
+          (cd dist/pkg && zip -r "../${ZIP_NAME}" .)
+          CHECKSUM=$(md5sum "dist/${ZIP_NAME}" | awk '{print $1}')
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "checksum=${CHECKSUM}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ steps.pkg.outputs.zip_name }}
+          generate_release_notes: true
+
+      - name: Update manifest.json on main
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+
+          manifest_path = pathlib.Path("manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          version = "${{ steps.ver.outputs.version }}"
+          tag = "${{ steps.ver.outputs.tag }}"
+          zip_name = "${{ steps.pkg.outputs.zip_name }}"
+          checksum = "${{ steps.pkg.outputs.checksum }}"
+          timestamp = "${{ steps.ver.outputs.timestamp }}"
+          repo = os.environ["GITHUB_REPOSITORY"]
+
+          entry = {
+              "version": version,
+              "changelog": f"Release {tag} — see GitHub Release notes.",
+              "targetAbi": "12.0.0.0",
+              "sourceUrl": f"https://github.com/{repo}/releases/download/{tag}/{zip_name}",
+              "checksum": checksum,
+              "timestamp": timestamp,
+          }
+
+          versions = [v for v in manifest[0].get("versions", []) if v.get("version") != version]
+          versions.insert(0, entry)
+          manifest[0]["versions"] = versions
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout main
+          git add manifest.json
+          git commit -m "chore(release): update manifest.json for ${{ steps.ver.outputs.tag }}"
+          git push origin main

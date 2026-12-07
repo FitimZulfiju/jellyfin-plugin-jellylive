@@ -1210,37 +1210,59 @@
       </header>
 
       <div id="lf-view-live" class="lf-view">
-        <div class="lf-main">
-          <aside class="lf-pane lf-cats-pane">
+        <div id="lf-live-main" class="lf-main">
+          <aside id="lf-live-cat-pane" class="lf-pane lf-cats-pane" style="border-right:0;">
             <div class="lf-pane-header"><span>Categories</span><span id="lf-cat-count">0</span></div>
             <div id="lf-categories" class="lf-scroll"></div>
           </aside>
-          <section class="lf-pane">
+          <div id="lf-live-split-1" class="lf-splitter" role="separator" aria-orientation="vertical" title="Drag to resize (double-click to reset)">
+            <div class="lf-split-controls">
+              <button type="button" class="lf-split-toggle" data-side="left" title="Collapse / expand Categories">‹</button>
+              <button type="button" class="lf-split-toggle" data-side="right" title="Collapse / expand Channels">›</button>
+            </div>
+          </div>
+          <section id="lf-live-ch-pane" class="lf-pane" style="border-right:0;">
             <div class="lf-pane-header">
               <span>Channels</span>
               <span id="lf-ch-count">0</span>
             </div>
             <div id="lf-channels" class="lf-scroll"></div>
           </section>
-          <main class="lf-stage">
-            <div class="lf-player-box">
-              <video id="lf-video" class="lf-video" controls playsinline></video>
-              <div id="lf-player-status" class="lf-player-status">Pick a channel from the list to start watching live.</div>
+          <div id="lf-live-split-2" class="lf-splitter" role="separator" aria-orientation="vertical" title="Drag to resize (double-click to reset)">
+            <div class="lf-split-controls">
+              <button type="button" class="lf-split-toggle" data-side="left" title="Collapse / expand Channels">‹</button>
+              <button type="button" class="lf-split-toggle" data-side="right" title="Collapse / expand Player">›</button>
             </div>
-            <div class="lf-controls-bar">
-              <div class="lf-now-info">
-                <div id="lf-now-channel" class="lf-now-channel">Select a channel</div>
-                <div id="lf-now-sub" class="lf-now-sub">Live TV powered by Jellyfin</div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="lf-btn-prev" class="lf-btn">↑ Prev</button>
-                <button type="button" id="lf-btn-next" class="lf-btn">↓ Next</button>
-                <button type="button" id="lf-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+          </div>
+          <main id="lf-live-stage" class="lf-stage">
+            <div class="lf-stage-top">
+              <div class="lf-player-box">
+                <video id="lf-video" class="lf-video" controls playsinline></video>
+                <div id="lf-player-status" class="lf-player-status">Pick a channel from the list to start watching live.</div>
               </div>
             </div>
-            <div class="lf-epg-card">
-              <div class="lf-epg-title">Program Guide (Now & Next)</div>
-              <div id="lf-epg-list"></div>
+            <div id="lf-live-hsplit" class="lf-hsplitter" role="separator" aria-orientation="horizontal" title="Drag to resize Player / Guide (double-click to reset)">
+              <div class="lf-hsplit-controls">
+                <button type="button" class="lf-hsplit-toggle" data-side="top" title="Collapse / expand Player">▲</button>
+                <button type="button" class="lf-hsplit-toggle" data-side="bottom" title="Collapse / expand Guide">▼</button>
+              </div>
+            </div>
+            <div class="lf-stage-bottom">
+              <div class="lf-controls-bar">
+                <div class="lf-now-info">
+                  <div id="lf-now-channel" class="lf-now-channel">Select a channel</div>
+                  <div id="lf-now-sub" class="lf-now-sub">Live TV powered by Jellyfin</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="lf-btn-prev" class="lf-btn">↑ Prev</button>
+                  <button type="button" id="lf-btn-next" class="lf-btn">↓ Next</button>
+                  <button type="button" id="lf-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+                </div>
+              </div>
+              <div class="lf-epg-card">
+                <div class="lf-epg-title">Program Guide (Now & Next)</div>
+                <div id="lf-epg-list"></div>
+              </div>
             </div>
           </main>
         </div>
@@ -1258,7 +1280,7 @@
 
       <div id="lf-view-vod" class="lf-view" hidden>
         <div id="lf-vod-main" class="lf-vod-main">
-          <section class="lf-pane" style="border-right:0;">
+          <section id="lf-vod-pane" class="lf-pane" style="border-right:0;">
             <div class="lf-pane-header">
               <span>VOD Titles</span>
               <span id="lf-vod-count">0</span>
@@ -1270,25 +1292,40 @@
               </div>
             </div>
           </section>
-          <div id="lf-vod-splitter" class="lf-splitter" role="separator" aria-orientation="vertical" title="Drag to resize (double-click to reset 50/50)"></div>
-          <main class="lf-stage">
-            <div class="lf-player-box">
-              <video id="lf-vod-video" class="lf-video" controls playsinline></video>
-              <div id="lf-vod-status" class="lf-player-status">Pick a movie or series from the list to start watching.</div>
+          <div id="lf-vod-splitter" class="lf-splitter" role="separator" aria-orientation="vertical" title="Drag to resize (double-click to reset 50/50)">
+            <div class="lf-split-controls">
+              <button type="button" class="lf-split-toggle" data-side="left" title="Collapse / expand VOD list">‹</button>
+              <button type="button" class="lf-split-toggle" data-side="right" title="Collapse / expand Player">›</button>
             </div>
-            <div class="lf-controls-bar">
-              <div class="lf-now-info">
-                <div id="lf-vod-now-title" class="lf-now-channel">Select a title</div>
-                <div id="lf-vod-now-sub" class="lf-now-sub">VOD powered by Jellyfin</div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>Details in Jellyfin</button>
-                <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+          </div>
+          <main id="lf-vod-stage" class="lf-stage">
+            <div class="lf-stage-top">
+              <div class="lf-player-box">
+                <video id="lf-vod-video" class="lf-video" controls playsinline></video>
+                <div id="lf-vod-status" class="lf-player-status">Pick a movie or series from the list to start watching.</div>
               </div>
             </div>
-            <div id="lf-vod-details-card" class="lf-epg-card" hidden>
-              <div id="lf-vod-details-title" class="lf-epg-title">Overview</div>
-              <div id="lf-vod-details-body"></div>
+            <div id="lf-vod-hsplit" class="lf-hsplitter" role="separator" aria-orientation="horizontal" title="Drag to resize Player / Description (double-click to reset)">
+              <div class="lf-hsplit-controls">
+                <button type="button" class="lf-hsplit-toggle" data-side="top" title="Collapse / expand Player">▲</button>
+                <button type="button" class="lf-hsplit-toggle" data-side="bottom" title="Collapse / expand Description & Episodes">▼</button>
+              </div>
+            </div>
+            <div class="lf-stage-bottom">
+              <div class="lf-controls-bar">
+                <div class="lf-now-info">
+                  <div id="lf-vod-now-title" class="lf-now-channel">Select a title</div>
+                  <div id="lf-vod-now-sub" class="lf-now-sub">VOD powered by Jellyfin</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>Details in Jellyfin</button>
+                  <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
+                </div>
+              </div>
+              <div id="lf-vod-details-card" class="lf-epg-card" hidden>
+                <div id="lf-vod-details-title" class="lf-epg-title">Overview</div>
+                <div id="lf-vod-details-body"></div>
+              </div>
             </div>
           </main>
         </div>
@@ -1327,15 +1364,183 @@
       }
     });
 
-    // Draggable 50/50 VOD splitter (persisted in localStorage)
+    // Dual-button collapsible + draggable splitters for Live TV panes
+    const liveMain = rootEl.querySelector("#lf-live-main");
+    const liveCatPane = rootEl.querySelector("#lf-live-cat-pane");
+    const liveChPane = rootEl.querySelector("#lf-live-ch-pane");
+    const liveStage = rootEl.querySelector("#lf-live-stage");
+    const liveSplit1 = rootEl.querySelector("#lf-live-split-1");
+    const liveSplit2 = rootEl.querySelector("#lf-live-split-2");
+
+    const liveLayout = {
+      catW: Math.max(140, Math.min(380, parseFloat(localStorage.getItem("livefin:liveCatW") || "230") || 230)),
+      chW: Math.max(220, Math.min(620, parseFloat(localStorage.getItem("livefin:liveChW") || "340") || 340)),
+      catCollapsed: false,
+      chCollapsed: false,
+      stageCollapsed: false,
+    };
+
+    const applyLiveLayout = () => {
+      liveMain.style.setProperty("--lf-live-cat-w", liveLayout.catCollapsed ? "0px" : `${liveLayout.catW}px`);
+      liveMain.style.setProperty(
+        "--lf-live-ch-w",
+        liveLayout.chCollapsed ? "0px" : liveLayout.stageCollapsed ? "minmax(0, 1fr)" : `${liveLayout.chW}px`
+      );
+      liveMain.style.setProperty("--lf-live-stage-w", liveLayout.stageCollapsed ? "0px" : "minmax(0, 1fr)");
+
+      liveCatPane.classList.toggle("lf-pane-collapsed", liveLayout.catCollapsed);
+      liveChPane.classList.toggle("lf-pane-collapsed", liveLayout.chCollapsed);
+      liveStage.classList.toggle("lf-pane-collapsed", liveLayout.stageCollapsed);
+
+      const s1L = liveSplit1.querySelector('[data-side="left"]');
+      const s1R = liveSplit1.querySelector('[data-side="right"]');
+      const s2L = liveSplit2.querySelector('[data-side="left"]');
+      const s2R = liveSplit2.querySelector('[data-side="right"]');
+
+      s1L.textContent = liveLayout.catCollapsed ? "›" : "‹";
+      s1L.classList.toggle("active", liveLayout.catCollapsed);
+      s1R.textContent = liveLayout.chCollapsed ? "‹" : "›";
+      s1R.classList.toggle("active", liveLayout.chCollapsed);
+      s2L.textContent = liveLayout.chCollapsed ? "›" : "‹";
+      s2L.classList.toggle("active", liveLayout.chCollapsed);
+      s2R.textContent = liveLayout.stageCollapsed ? "‹" : "›";
+      s2R.classList.toggle("active", liveLayout.stageCollapsed);
+    };
+    applyLiveLayout();
+
+    const wireSplitBtn = (btn, handler) => {
+      btn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        handler();
+        applyLiveLayout();
+      });
+    };
+
+    wireSplitBtn(liveSplit1.querySelector('[data-side="left"]'), () => {
+      liveLayout.catCollapsed = !liveLayout.catCollapsed;
+    });
+    wireSplitBtn(liveSplit1.querySelector('[data-side="right"]'), () => {
+      liveLayout.chCollapsed = !liveLayout.chCollapsed;
+      if (liveLayout.chCollapsed) liveLayout.stageCollapsed = false;
+    });
+    wireSplitBtn(liveSplit2.querySelector('[data-side="left"]'), () => {
+      liveLayout.chCollapsed = !liveLayout.chCollapsed;
+      if (liveLayout.chCollapsed) liveLayout.stageCollapsed = false;
+    });
+    wireSplitBtn(liveSplit2.querySelector('[data-side="right"]'), () => {
+      liveLayout.stageCollapsed = !liveLayout.stageCollapsed;
+      if (liveLayout.stageCollapsed) liveLayout.chCollapsed = false;
+    });
+
+    const wireLiveDrag = (handleEl, onDrag, onReset) => {
+      handleEl.addEventListener("dblclick", () => {
+        onReset();
+        applyLiveLayout();
+      });
+      handleEl.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        handleEl.classList.add("dragging");
+        handleEl.setPointerCapture(ev.pointerId);
+        const onMove = (moveEv) => {
+          onDrag(moveEv);
+          applyLiveLayout();
+        };
+        const onUp = () => {
+          handleEl.classList.remove("dragging");
+          handleEl.removeEventListener("pointermove", onMove);
+          handleEl.removeEventListener("pointerup", onUp);
+          handleEl.removeEventListener("pointercancel", onUp);
+        };
+        handleEl.addEventListener("pointermove", onMove);
+        handleEl.addEventListener("pointerup", onUp);
+        handleEl.addEventListener("pointercancel", onUp);
+      });
+    };
+
+    wireLiveDrag(
+      liveSplit1,
+      (ev) => {
+        liveLayout.catCollapsed = false;
+        liveLayout.catW = Math.max(140, Math.min(380, Math.round(ev.clientX - liveMain.getBoundingClientRect().left)));
+        try { localStorage.setItem("livefin:liveCatW", String(liveLayout.catW)); } catch { /* noop */ }
+      },
+      () => {
+        liveLayout.catCollapsed = false;
+        liveLayout.catW = 230;
+        try { localStorage.setItem("livefin:liveCatW", "230"); } catch { /* noop */ }
+      }
+    );
+
+    wireLiveDrag(
+      liveSplit2,
+      (ev) => {
+        liveLayout.chCollapsed = false;
+        liveLayout.stageCollapsed = false;
+        const catRight = liveCatPane.getBoundingClientRect().right + 6;
+        liveLayout.chW = Math.max(220, Math.min(620, Math.round(ev.clientX - catRight)));
+        try { localStorage.setItem("livefin:liveChW", String(liveLayout.chW)); } catch { /* noop */ }
+      },
+      () => {
+        liveLayout.chCollapsed = false;
+        liveLayout.stageCollapsed = false;
+        liveLayout.chW = 340;
+        try { localStorage.setItem("livefin:liveChW", "340"); } catch { /* noop */ }
+      }
+    );
+
+    // Dual-button collapsible + draggable 50/50 VOD splitter (persisted in localStorage)
     const vodMain = rootEl.querySelector("#lf-vod-main");
+    const vodPane = rootEl.querySelector("#lf-vod-pane");
+    const vodStage = rootEl.querySelector("#lf-vod-stage");
     const splitter = rootEl.querySelector("#lf-vod-splitter");
+    const vodLeftBtn = splitter.querySelector('[data-side="left"]');
+    const vodRightBtn = splitter.querySelector('[data-side="right"]');
+    let vodLastSplit = 50;
+    let vodCollapsedSide = null; // null | "left" | "right"
+
     const savedSplit = parseFloat(localStorage.getItem("livefin:vodSplit") || "50");
     if (Number.isFinite(savedSplit) && savedSplit >= 22 && savedSplit <= 78) {
-      vodMain.style.setProperty("--lf-vod-split", `${savedSplit}%`);
+      vodLastSplit = savedSplit;
     }
+
+    const applyVodSplit = (collapsedSide, pct = vodLastSplit) => {
+      vodCollapsedSide = collapsedSide;
+      if (collapsedSide === null) vodLastSplit = pct;
+
+      if (collapsedSide === "left") {
+        vodMain.style.setProperty("--lf-vod-split", "0px");
+        vodMain.style.setProperty("--lf-vod-stage", "minmax(0, 1fr)");
+      } else if (collapsedSide === "right") {
+        vodMain.style.setProperty("--lf-vod-split", "minmax(0, 1fr)");
+        vodMain.style.setProperty("--lf-vod-stage", "0px");
+      } else {
+        vodMain.style.setProperty("--lf-vod-split", `${vodLastSplit}%`);
+        vodMain.style.setProperty("--lf-vod-stage", "minmax(0, 1fr)");
+      }
+
+      vodPane.classList.toggle("lf-pane-collapsed", collapsedSide === "left");
+      vodStage.classList.toggle("lf-pane-collapsed", collapsedSide === "right");
+      vodLeftBtn.textContent = collapsedSide === "left" ? "›" : "‹";
+      vodLeftBtn.classList.toggle("active", collapsedSide === "left");
+      vodRightBtn.textContent = collapsedSide === "right" ? "‹" : "›";
+      vodRightBtn.classList.toggle("active", collapsedSide === "right");
+    };
+    applyVodSplit(null, vodLastSplit);
+
+    vodLeftBtn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    vodLeftBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      applyVodSplit(vodCollapsedSide === "left" ? null : "left");
+    });
+    vodRightBtn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    vodRightBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      applyVodSplit(vodCollapsedSide === "right" ? null : "right");
+    });
+
     splitter.addEventListener("dblclick", () => {
-      vodMain.style.setProperty("--lf-vod-split", "50%");
+      applyVodSplit(null, 50);
       try { localStorage.setItem("livefin:vodSplit", "50"); } catch { /* noop */ }
     });
     splitter.addEventListener("pointerdown", (ev) => {
@@ -1346,7 +1551,7 @@
         const rect = vodMain.getBoundingClientRect();
         if (!rect.width) return;
         const pct = Math.max(22, Math.min(78, ((moveEv.clientX - rect.left) / rect.width) * 100));
-        vodMain.style.setProperty("--lf-vod-split", `${pct.toFixed(1)}%`);
+        applyVodSplit(null, Number(pct.toFixed(1)));
         try { localStorage.setItem("livefin:vodSplit", pct.toFixed(1)); } catch { /* noop */ }
       };
       const onUp = () => {
@@ -1359,6 +1564,83 @@
       splitter.addEventListener("pointerup", onUp);
       splitter.addEventListener("pointercancel", onUp);
     });
+
+    // Reusable horizontal splitter (Player top / Info & Guide bottom) for Live TV & VOD
+    const bindHorizontalSplitter = (stageEl, handleEl, storageKey, defaultPct = 66) => {
+      const topPane = stageEl.querySelector(".lf-stage-top");
+      const botPane = stageEl.querySelector(".lf-stage-bottom");
+      const topBtn = handleEl.querySelector('[data-side="top"]');
+      const botBtn = handleEl.querySelector('[data-side="bottom"]');
+      let lastPct = defaultPct;
+      let collapsedSide = null; // null | "top" | "bottom"
+
+      const saved = parseFloat(localStorage.getItem(storageKey) || "");
+      if (Number.isFinite(saved) && saved >= 20 && saved <= 85) lastPct = saved;
+
+      const applyHSplit = (side, pct = lastPct) => {
+        collapsedSide = side;
+        if (side === null) lastPct = pct;
+
+        if (side === "top") {
+          stageEl.style.setProperty("--lf-stage-top", "0px");
+          stageEl.style.setProperty("--lf-stage-bot", "minmax(0, 1fr)");
+        } else if (side === "bottom") {
+          stageEl.style.setProperty("--lf-stage-top", "minmax(0, 1fr)");
+          stageEl.style.setProperty("--lf-stage-bot", "0px");
+        } else {
+          stageEl.style.setProperty("--lf-stage-top", `${lastPct}%`);
+          stageEl.style.setProperty("--lf-stage-bot", "minmax(0, 1fr)");
+        }
+
+        topPane.classList.toggle("lf-pane-collapsed", side === "top");
+        botPane.classList.toggle("lf-pane-collapsed", side === "bottom");
+        topBtn.textContent = side === "top" ? "▼" : "▲";
+        topBtn.classList.toggle("active", side === "top");
+        botBtn.textContent = side === "bottom" ? "▲" : "▼";
+        botBtn.classList.toggle("active", side === "bottom");
+      };
+      applyHSplit(null, lastPct);
+
+      topBtn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      topBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        applyHSplit(collapsedSide === "top" ? null : "top");
+      });
+      botBtn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      botBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        applyHSplit(collapsedSide === "bottom" ? null : "bottom");
+      });
+
+      handleEl.addEventListener("dblclick", () => {
+        applyHSplit(null, defaultPct);
+        try { localStorage.setItem(storageKey, String(defaultPct)); } catch { /* noop */ }
+      });
+      handleEl.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        handleEl.classList.add("dragging");
+        handleEl.setPointerCapture(ev.pointerId);
+        const onMove = (moveEv) => {
+          const rect = stageEl.getBoundingClientRect();
+          if (!rect.height) return;
+          const pct = Math.max(20, Math.min(85, ((moveEv.clientY - rect.top) / rect.height) * 100));
+          applyHSplit(null, Number(pct.toFixed(1)));
+          try { localStorage.setItem(storageKey, pct.toFixed(1)); } catch { /* noop */ }
+        };
+        const onUp = () => {
+          handleEl.classList.remove("dragging");
+          handleEl.removeEventListener("pointermove", onMove);
+          handleEl.removeEventListener("pointerup", onUp);
+          handleEl.removeEventListener("pointercancel", onUp);
+        };
+        handleEl.addEventListener("pointermove", onMove);
+        handleEl.addEventListener("pointerup", onUp);
+        handleEl.addEventListener("pointercancel", onUp);
+      });
+    };
+
+    bindHorizontalSplitter(liveStage, rootEl.querySelector("#lf-live-hsplit"), "livefin:liveStageSplit", 66);
+    bindHorizontalSplitter(vodStage, rootEl.querySelector("#lf-vod-hsplit"), "livefin:vodStageSplit", 66);
 
     rootEl.querySelector("#lf-vod-more").addEventListener("click", () => void loadVodItems(false));
     rootEl.querySelector("#lf-vod-btn-fs").addEventListener("click", () => {

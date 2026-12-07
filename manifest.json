@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "7f4c9a2e-3b18-4d6f-9e52-8a1c6d4b2f90",
+    "name": "LiveFin",
+    "description": "Modern Xtream / TiviMate-style Live TV, VOD, and EPG UI for Jellyfin with M3U categories, resizable VOD browser, and native multi-user playback.",
+    "overview": "Modern Xtream / TiviMate-style Live TV, VOD, and EPG UI for Jellyfin.",
+    "owner": "FitimZulfiju",
+    "category": "Live TV",
+    "versions": []
+  }
+]
