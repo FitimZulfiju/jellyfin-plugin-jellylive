@@ -1,0 +1,71 @@
+using Jellyfin.Plugin.LiveFin.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Jellyfin.Plugin.LiveFin.Api;
+
+[ApiController]
+[Route("LiveFin")]
+public sealed class LiveFinController : ControllerBase
+{
+    private readonly M3uCategoryService _categoryService;
+
+    public LiveFinController(M3uCategoryService categoryService)
+    {
+        _categoryService = categoryService;
+    }
+
+    [HttpGet("app.js")]
+    [AllowAnonymous]
+    [Produces("application/javascript")]
+    public IActionResult GetScript() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.app.js", "application/javascript; charset=utf-8");
+
+    [HttpGet("app.css")]
+    [AllowAnonymous]
+    [Produces("text/css")]
+    public IActionResult GetStyles() => ServeEmbedded("Jellyfin.Plugin.LiveFin.Web.app.css", "text/css; charset=utf-8");
+
+    [HttpGet("bootstrap")]
+    [Authorize]
+    public async Task<IActionResult> GetBootstrap(CancellationToken cancellationToken)
+    {
+        var cfg = Plugin.Instance?.Configuration;
+        var snapshot = await _categoryService.GetCategoriesAsync(forceRefresh: false, cancellationToken).ConfigureAwait(false);
+
+        return Ok(new
+        {
+            enabled = cfg?.Enabled ?? true,
+            replaceDefaultLiveTvView = cfg?.ReplaceDefaultLiveTvView ?? true,
+            updatedAt = snapshot.UpdatedAt,
+            channelCount = snapshot.ChannelCount,
+            categories = snapshot.Categories,
+            byNumber = snapshot.ByNumber,
+            byName = snapshot.ByName
+        });
+    }
+
+    [HttpPost("refresh-categories")]
+    [Authorize]
+    public async Task<IActionResult> RefreshCategories(CancellationToken cancellationToken)
+    {
+        var snapshot = await _categoryService.GetCategoriesAsync(forceRefresh: true, cancellationToken).ConfigureAwait(false);
+        return Ok(new
+        {
+            updatedAt = snapshot.UpdatedAt,
+            channelCount = snapshot.ChannelCount,
+            categoryCount = snapshot.Categories.Count
+        });
+    }
+
+    private IActionResult ServeEmbedded(string resourceName, string contentType)
+    {
+        var stream = typeof(Plugin).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-cache, must-revalidate";
+        return File(stream, contentType);
+    }
+}

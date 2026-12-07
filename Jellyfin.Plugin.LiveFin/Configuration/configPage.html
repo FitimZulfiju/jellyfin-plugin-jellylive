@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LiveFin</title>
+</head>
+<body>
+  <div id="LiveFinConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+      <div class="content-primary">
+        <form id="LiveFinConfigForm">
+          <div class="sectionTitleContainer flex align-items-center">
+            <h2 class="sectionTitle">LiveFin — Xtream-Style Live TV UI</h2>
+          </div>
+
+          <div class="checkboxContainer checkboxContainer-withDescription">
+            <label class="emby-checkbox-label">
+              <input id="LiveFinEnabled" type="checkbox" is="emby-checkbox" />
+              <span>Enable LiveFin UI</span>
+            </label>
+            <div class="fieldDescription">Injects the LiveFin Live TV interface into Jellyfin Web (requires File Transformation plugin).</div>
+          </div>
+
+          <div class="checkboxContainer checkboxContainer-withDescription">
+            <label class="emby-checkbox-label">
+              <input id="LiveFinReplaceDefault" type="checkbox" is="emby-checkbox" />
+              <span>Open LiveFin by default on Live TV</span>
+            </label>
+            <div class="fieldDescription">Automatically activates the 3-pane Xtream view when opening Live TV. A button lets users switch back to Classic View anytime.</div>
+          </div>
+
+          <div class="inputContainer">
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinCacheMinutes">M3U Category Cache (minutes)</label>
+            <input id="LiveFinCacheMinutes" type="number" min="1" max="1440" is="emby-input" />
+            <div class="fieldDescription">How long parsed M3U group-title categories are cached in memory.</div>
+          </div>
+
+          <div class="inputContainer">
+            <label class="inputLabel inputLabelUnfocused" for="LiveFinPinned">Pinned Categories (optional, comma-separated)</label>
+            <input id="LiveFinPinned" type="text" is="emby-input" placeholder="e.g. Sports, Cinema, UK/US" />
+            <div class="fieldDescription">Matching categories will appear at the top of the category sidebar.</div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-top:20px;">
+            <button is="emby-button" type="submit" class="raised button-submit">
+              <span>Save</span>
+            </button>
+            <button is="emby-button" type="button" id="LiveFinRefreshCategories" class="raised">
+              <span>Refresh M3U Categories Now</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      (function () {
+        const pluginId = "7f4c9a2e-3b18-4d6f-9e52-8a1c6d4b2f90";
+        const page = document.querySelector("#LiveFinConfigPage");
+
+        page.addEventListener("pageshow", function () {
+          Dashboard.showLoadingMsg();
+          ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+            page.querySelector("#LiveFinEnabled").checked = config.Enabled !== false;
+            page.querySelector("#LiveFinReplaceDefault").checked = config.ReplaceDefaultLiveTvView !== false;
+            page.querySelector("#LiveFinCacheMinutes").value = config.CategoryCacheMinutes || 30;
+            page.querySelector("#LiveFinPinned").value = config.PinnedCategories || "";
+            Dashboard.hideLoadingMsg();
+          });
+        });
+
+        page.querySelector("#LiveFinConfigForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          Dashboard.showLoadingMsg();
+          ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+            config.Enabled = page.querySelector("#LiveFinEnabled").checked;
+            config.ReplaceDefaultLiveTvView = page.querySelector("#LiveFinReplaceDefault").checked;
+            config.CategoryCacheMinutes = parseInt(page.querySelector("#LiveFinCacheMinutes").value, 10) || 30;
+            config.PinnedCategories = page.querySelector("#LiveFinPinned").value || "";
+            ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+              Dashboard.processPluginConfigurationUpdateResult(result);
+            });
+          });
+        });
+
+        page.querySelector("#LiveFinRefreshCategories").addEventListener("click", function () {
+          Dashboard.showLoadingMsg();
+          ApiClient.ajax({
+            type: "POST",
+            url: ApiClient.getUrl("LiveFin/refresh-categories"),
+            dataType: "json"
+          }).then(function (res) {
+            Dashboard.hideLoadingMsg();
+            Dashboard.alert("Refreshed " + (res.channelCount || 0) + " channels across " + (res.categoryCount || 0) + " categories.");
+          }).catch(function () {
+            Dashboard.hideLoadingMsg();
+            Dashboard.alert("Failed to refresh M3U categories.");
+          });
+        });
+      })();
+    </script>
+  </div>
+</body>
+</html>
