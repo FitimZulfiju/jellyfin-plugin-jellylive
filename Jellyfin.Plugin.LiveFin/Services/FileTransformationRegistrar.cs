@@ -78,12 +78,7 @@ public static class IndexHtmlTransformer
             return contents ?? string.Empty;
         }
 
-        if (Plugin.Instance?.Configuration.Enabled == false)
-        {
-            return contents;
-        }
-
-        var version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.1.0.0";
+        var version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.4.1.0";
         var injection = $"""
             {Marker}
             <link rel="stylesheet" href="/LiveFin/app.css?v={version}" />

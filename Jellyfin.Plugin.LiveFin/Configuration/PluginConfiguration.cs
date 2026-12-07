@@ -16,6 +16,21 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public bool ReplaceDefaultLiveTvView { get; set; } = true;
 
     /// <summary>
+    /// Default tab when opening LiveFin: "live", "vod", or "epg".
+    /// </summary>
+    public string DefaultTab { get; set; } = "live";
+
+    /// <summary>
+    /// Show the VOD tab inside LiveFin.
+    /// </summary>
+    public bool ShowVodTab { get; set; } = true;
+
+    /// <summary>
+    /// Show the EPG Guide tab inside LiveFin.
+    /// </summary>
+    public bool ShowEpgTab { get; set; } = true;
+
+    /// <summary>
     /// Cache duration in minutes for parsed M3U group-title categories.
     /// </summary>
     public int CategoryCacheMinutes { get; set; } = 30;
@@ -24,4 +39,15 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// Optional comma-separated list of category prefixes to pin at the top.
     /// </summary>
     public string PinnedCategories { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Optional newline- or comma-separated XMLTV EPG URLs (.xml or .xml.gz)
+    /// used as a fallback when Jellyfin's built-in guide has no programs.
+    /// </summary>
+    public string FallbackXmltvUrls { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Cache duration in minutes for parsed fallback XMLTV EPG feeds.
+    /// </summary>
+    public int EpgCacheMinutes { get; set; } = 120;
 }

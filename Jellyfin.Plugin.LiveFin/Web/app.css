@@ -939,6 +939,118 @@ html.livefin-active .toastContainer {
   z-index: 20500 !important;
 }
 
+/* In-plugin VOD Details popup */
+.lf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 21000;
+  background: rgba(4, 7, 13, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.lf-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.lf-modal {
+  width: min(760px, 100%);
+  max-height: 86vh;
+  background: var(--lf-surface);
+  color: var(--lf-text);
+  border: 1px solid var(--lf-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.lf-modal-hero {
+  position: relative;
+  min-height: 160px;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--lf-border);
+}
+
+.lf-modal-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 12, 19, 0.45) 0%, var(--lf-surface) 98%);
+}
+
+.lf-modal-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lf-modal-poster {
+  width: 110px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--lf-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--lf-surface-2);
+}
+
+.lf-modal-close {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  z-index: 2 !important;
+}
+
+.lf-modal-body {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.lf-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.lf-detail-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--lf-surface-2);
+  border: 1px solid var(--lf-border);
+  color: var(--lf-text);
+}
+
+.lf-cast-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lf-cast-chip {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  background: var(--lf-surface-2);
+  border: 1px solid var(--lf-border);
+}
+
 /* Floating launcher pill when in Classic View */
 #livefin-reopen-pill {
   position: fixed;

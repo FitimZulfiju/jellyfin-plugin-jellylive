@@ -11,8 +11,13 @@
 
   const state = {
     bootstrapped: false,
+    wasOnLiveTv: false,
     enabled: true,
     replaceDefault: true,
+    defaultTab: TAB_LIVE,
+    showVodTab: true,
+    showEpgTab: true,
+    hasFallbackEpg: false,
     classicOverride: false,
     loading: false,
     activeTab: TAB_LIVE,
@@ -41,6 +46,7 @@
 
   let rootEl = null;
   let reopenPill = null;
+  let detailsModalEl = null;
   let hlsScriptPromise = null;
 
   function normalizeName(raw) {
@@ -118,8 +124,8 @@
     }
     if (!accent) accent = "#00a4dc";
 
-    // 4. Apply tokens to root so LiveFin + reopen pill stay 100% consistent
-    const targets = [rootEl, reopenPill].filter(Boolean);
+    // 4. Apply tokens to root so LiveFin + details modal + reopen pill stay 100% consistent
+    const targets = [rootEl, detailsModalEl, reopenPill].filter(Boolean);
     for (const el of targets) {
       el.style.setProperty("--lf-bg", bgColor);
       el.style.setProperty("--lf-text", textColor);
@@ -404,7 +410,17 @@
         `LiveTv/Programs?ChannelIds=${encodeURIComponent(channel.Id)}&UserId=${encodeURIComponent(userId)}&MinEndDate=${encodeURIComponent(nowIso)}&Limit=6&SortBy=StartDate`
       );
       if (reqId !== state.epgRequestId) return;
-      const items = data?.Items || [];
+      let items = data?.Items || [];
+      if (!items.length && state.hasFallbackEpg && channel.Name) {
+        const fb = await apiJson(`LiveFin/epg?names=${encodeURIComponent(channel.Name)}`).catch(() => null);
+        const fbList = fb?.programsByKey?.[channel.Name] || [];
+        items = fbList.map((p) => ({
+          Name: p.title,
+          Overview: p.overview,
+          StartDate: p.startDate,
+          EndDate: p.endDate,
+        }));
+      }
       if (!items.length) {
         listEl.innerHTML = `<div class="lf-epg-row"><span class="lf-epg-time">EPG</span><span>No upcoming program guide available for this channel.</span></div>`;
         return;
@@ -689,6 +705,26 @@
         const list = programsByChannel.get(p.ChannelId) || [];
         list.push(p);
         programsByChannel.set(p.ChannelId, list);
+      }
+      if (programsByChannel.size === 0 && state.hasFallbackEpg) {
+        const namesParam = channels.map((c) => c.Name).filter(Boolean).join("|");
+        const fb = await apiJson(`LiveFin/epg?names=${encodeURIComponent(namesParam)}`).catch(() => null);
+        const byKey = fb?.programsByKey || {};
+        for (const ch of channels) {
+          const list = byKey[ch.Name];
+          if (Array.isArray(list) && list.length) {
+            programsByChannel.set(
+              ch.Id,
+              list.map((p) => ({
+                ChannelId: ch.Id,
+                Name: p.title,
+                Overview: p.overview,
+                StartDate: p.startDate,
+                EndDate: p.endDate,
+              }))
+            );
+          }
+        }
       }
     } catch {
       if (reqId !== state.epgGridRequestId) return;
@@ -984,6 +1020,94 @@
     }
   }
 
+  function closeDetailsModal() {
+    if (detailsModalEl) detailsModalEl.hidden = true;
+  }
+
+  async function openDetailsModal(item) {
+    if (!detailsModalEl || !item) return;
+    detailsModalEl.hidden = false;
+    const heroEl = detailsModalEl.querySelector("#lf-dm-hero");
+    const bodyEl = detailsModalEl.querySelector("#lf-dm-body");
+    heroEl.style.backgroundImage = "";
+    bodyEl.innerHTML = `<div style="color:var(--lf-muted);">Loading details…</div>`;
+
+    try {
+      const api = getApi();
+      const userId = api?.getCurrentUserId?.();
+      const full = await apiJson(`Users/${encodeURIComponent(userId)}/Items/${encodeURIComponent(item.Id)}`);
+      const posterUrl = full.ImageTags?.Primary
+        ? api.getUrl(`Items/${full.Id}/Images/Primary`, { maxWidth: 300, tag: full.ImageTags.Primary })
+        : "";
+      const backdropTag = full.BackdropImageTags?.[0];
+      if (backdropTag) {
+        const bgUrl = api.getUrl(`Items/${full.Id}/Images/Backdrop/0`, { maxWidth: 1000, tag: backdropTag });
+        heroEl.style.backgroundImage = `url("${bgUrl}")`;
+      }
+
+      const runtimeMin = full.RunTimeTicks ? Math.round(full.RunTimeTicks / 600000000) : 0;
+      const chips = [];
+      if (full.ProductionYear) chips.push(String(full.ProductionYear));
+      if (full.OfficialRating) chips.push(full.OfficialRating);
+      if (runtimeMin > 0) chips.push(`${runtimeMin} min`);
+      if (full.CommunityRating) chips.push(`★ ${Number(full.CommunityRating).toFixed(1)}`);
+      if (full.CriticRating) chips.push(`🍅 ${full.CriticRating}%`);
+      for (const g of (full.Genres || []).slice(0, 5)) chips.push(g);
+
+      heroEl.querySelector("#lf-dm-poster").src = posterUrl;
+      heroEl.querySelector("#lf-dm-poster").hidden = !posterUrl;
+      heroEl.querySelector("#lf-dm-title").textContent = full.Name || item.Name || "Details";
+      const chipWrap = heroEl.querySelector("#lf-dm-chips");
+      chipWrap.replaceChildren();
+      for (const c of chips) {
+        const sp = document.createElement("span");
+        sp.className = "lf-detail-chip";
+        sp.textContent = c;
+        chipWrap.append(sp);
+      }
+
+      bodyEl.replaceChildren();
+      if (full.Taglines?.[0]) {
+        const tl = document.createElement("div");
+        tl.style.fontStyle = "italic";
+        tl.style.color = "var(--lf-accent)";
+        tl.textContent = full.Taglines[0];
+        bodyEl.append(tl);
+      }
+
+      const ov = document.createElement("div");
+      ov.textContent = full.Overview || "No synopsis available.";
+      bodyEl.append(ov);
+
+      const people = (full.People || []).filter((p) => p.Name).slice(0, 14);
+      if (people.length) {
+        const castLabel = document.createElement("div");
+        castLabel.className = "lf-epg-title";
+        castLabel.textContent = "Cast & Crew";
+        const castGrid = document.createElement("div");
+        castGrid.className = "lf-cast-grid";
+        for (const p of people) {
+          const chip = document.createElement("span");
+          chip.className = "lf-cast-chip";
+          chip.textContent = p.Role ? `${p.Name} (${p.Role})` : `${p.Name}${p.Type === "Director" ? " · Director" : ""}`;
+          castGrid.append(chip);
+        }
+        bodyEl.append(castLabel, castGrid);
+      }
+
+      const studios = (full.Studios || []).map((s) => s.Name).filter(Boolean);
+      if (studios.length) {
+        const stEl = document.createElement("div");
+        stEl.style.color = "var(--lf-muted)";
+        stEl.style.fontSize = "0.78rem";
+        stEl.textContent = `Studio: ${studios.join(", ")}`;
+        bodyEl.append(stEl);
+      }
+    } catch (err) {
+      bodyEl.textContent = `Could not load details: ${err?.message || "error"}`;
+    }
+  }
+
   async function selectVodItem(item) {
     if (!item) return;
     state.selectedVodId = item.Id;
@@ -1004,18 +1128,7 @@
       item.CommunityRating ? `★ ${Number(item.CommunityRating).toFixed(1)}` : "",
     ].filter(Boolean).join(" · ");
 
-    openJfBtn.onclick = () => {
-      void stopVodStream();
-      void stopActiveStream();
-      const api = getApi();
-      const serverId = api?.serverId?.() || "";
-      const target = `#/details?id=${encodeURIComponent(item.Id)}${serverId ? `&serverId=${encodeURIComponent(serverId)}` : ""}`;
-      if (window.Emby?.Page?.show) {
-        window.Emby.Page.show(target.slice(1));
-      } else {
-        window.location.hash = target;
-      }
-    };
+    openJfBtn.onclick = () => void openDetailsModal(item);
     openJfBtn.hidden = false;
 
     detailsBody.replaceChildren();
@@ -1318,7 +1431,7 @@
                   <div id="lf-vod-now-sub" class="lf-now-sub">VOD powered by Jellyfin</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>Details in Jellyfin</button>
+                  <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>Details</button>
                   <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">⛶ Fullscreen</button>
                 </div>
               </div>
@@ -1332,6 +1445,28 @@
       </div>
     `;
     document.body.appendChild(rootEl);
+
+    detailsModalEl = document.createElement("div");
+    detailsModalEl.className = "lf-modal-backdrop";
+    detailsModalEl.hidden = true;
+    detailsModalEl.innerHTML = `
+      <div class="lf-modal" role="dialog" aria-modal="true">
+        <div id="lf-dm-hero" class="lf-modal-hero">
+          <button type="button" id="lf-dm-close" class="lf-btn lf-modal-close">✕ Close</button>
+          <img id="lf-dm-poster" class="lf-modal-poster" alt="" />
+          <div>
+            <h2 id="lf-dm-title" style="margin:0;font-size:1.25rem;line-height:1.2;"></h2>
+            <div id="lf-dm-chips" class="lf-detail-chips"></div>
+          </div>
+        </div>
+        <div id="lf-dm-body" class="lf-modal-body"></div>
+      </div>
+    `;
+    detailsModalEl.addEventListener("click", (ev) => {
+      if (ev.target === detailsModalEl) closeDetailsModal();
+    });
+    detailsModalEl.querySelector("#lf-dm-close").addEventListener("click", closeDetailsModal);
+    document.body.appendChild(detailsModalEl);
 
     reopenPill = document.createElement("button");
     reopenPill.id = "livefin-reopen-pill";
@@ -1671,6 +1806,10 @@
 
     window.addEventListener("keydown", (ev) => {
       if (!rootEl || rootEl.hidden) return;
+      if (ev.key === "Escape" && detailsModalEl && !detailsModalEl.hidden) {
+        closeDetailsModal();
+        return;
+      }
       const tag = (document.activeElement?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea") return;
       if (ev.key === "/") {
@@ -1711,12 +1850,38 @@
       if (boot) {
         state.enabled = boot.enabled !== false;
         state.replaceDefault = boot.replaceDefaultLiveTvView !== false;
+        state.defaultTab = boot.defaultTab || TAB_LIVE;
+        state.showVodTab = boot.showVodTab !== false;
+        state.showEpgTab = boot.showEpgTab !== false;
+        state.hasFallbackEpg = !!boot.hasFallbackEpg;
         state.categories = Array.isArray(boot.categories) ? boot.categories : [];
         state.byNumber = boot.byNumber || {};
         state.byName = {};
         for (const [k, v] of Object.entries(boot.byName || {})) {
           state.byName[normalizeName(k)] = v;
         }
+        const vodTabBtn = rootEl?.querySelector('.lf-tab[data-tab="vod"]');
+        const epgTabBtn = rootEl?.querySelector('.lf-tab[data-tab="epg"]');
+        if (vodTabBtn) vodTabBtn.hidden = !state.showVodTab;
+        if (epgTabBtn) epgTabBtn.hidden = !state.showEpgTab;
+        if (!state.enabled) {
+          document.documentElement.classList.remove("livefin-active");
+          if (rootEl) rootEl.hidden = true;
+          if (reopenPill) reopenPill.hidden = true;
+          return;
+        }
+        if (!state.replaceDefault && !state.classicOverride) {
+          document.documentElement.classList.remove("livefin-active");
+          if (rootEl) rootEl.hidden = true;
+          if (reopenPill) reopenPill.hidden = false;
+        } else if (!state.classicOverride) {
+          document.documentElement.classList.add("livefin-active");
+          syncThemeFromJellyfin();
+          if (rootEl) rootEl.hidden = false;
+          if (reopenPill) reopenPill.hidden = true;
+        }
+        if (state.defaultTab === TAB_VOD && state.showVodTab) switchTab(TAB_VOD);
+        else if (state.defaultTab === TAB_EPG && state.showEpgTab) switchTab(TAB_EPG);
       }
 
       const items = Array.isArray(chData?.Items) ? chData.Items : [];
@@ -1740,12 +1905,31 @@
     const onLiveTv = isLiveTvRoute();
     const api = getApi();
     const signedIn = !!api?.getCurrentUserId?.();
+    const justEntered = onLiveTv && !state.wasOnLiveTv;
+    state.wasOnLiveTv = onLiveTv;
 
-    if (!onLiveTv || !signedIn || !state.enabled) {
+    if (!onLiveTv || !signedIn) {
       document.documentElement.classList.remove("livefin-active");
       if (!rootEl.hidden) {
         void stopActiveStream();
         void stopVodStream();
+        closeDetailsModal();
+        rootEl.hidden = true;
+      }
+      reopenPill.hidden = true;
+      return;
+    }
+
+    if (justEntered || !state.bootstrapped) {
+      void loadData();
+    }
+
+    if (!state.enabled) {
+      document.documentElement.classList.remove("livefin-active");
+      if (!rootEl.hidden) {
+        void stopActiveStream();
+        void stopVodStream();
+        closeDetailsModal();
         rootEl.hidden = true;
       }
       reopenPill.hidden = true;
@@ -1757,9 +1941,6 @@
       syncThemeFromJellyfin();
       rootEl.hidden = false;
       reopenPill.hidden = true;
-      if (!state.bootstrapped) {
-        void loadData();
-      }
     } else {
       document.documentElement.classList.remove("livefin-active");
       rootEl.hidden = true;
