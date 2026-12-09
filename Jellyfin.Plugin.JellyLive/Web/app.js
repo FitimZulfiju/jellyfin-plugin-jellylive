@@ -32,6 +32,7 @@
   const state = {
     bootstrapped: false,
     wasOnLiveTv: false,
+    lastVisKey: "",
     enabled: true,
     replaceDefault: true,
     defaultTab: TAB_LIVE,
@@ -70,6 +71,7 @@
   let rootEl = null;
   let reopenPill = null;
   let detailsModalEl = null;
+  let searchDialogEl = null;
   let hlsScriptPromise = null;
 
   function normalizeName(raw) {
@@ -682,7 +684,9 @@
     renderCategorySidebar("#lf-epg-categories");
   }
 
-  function renderChannels() {
+  const CHANNELS_PAGE_SIZE = 150;
+
+  function renderChannels(limit = CHANNELS_PAGE_SIZE) {
     const wrap = rootEl?.querySelector("#lf-channels");
     const countLabel = rootEl?.querySelector("#lf-ch-count");
     if (!wrap) return;
@@ -703,7 +707,8 @@
 
     const api = getApi();
     const frag = document.createDocumentFragment();
-    for (const ch of list) {
+    const visible = list.slice(0, limit);
+    for (const ch of visible) {
       const row = document.createElement("div");
       row.className = `lf-ch-item${state.selectedChannelId === ch.Id ? " active" : ""}`;
       row.setAttribute("role", "button");
@@ -783,6 +788,17 @@
         }
       });
       frag.append(row);
+    }
+    if (list.length > visible.length) {
+      const moreWrap = document.createElement("div");
+      moreWrap.style.cssText = "display:flex;justify-content:center;padding:12px 0;";
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "lf-btn lf-btn-primary";
+      moreBtn.textContent = `Show more (${list.length - visible.length} remaining)`;
+      moreBtn.addEventListener("click", () => renderChannels(limit + 200));
+      moreWrap.append(moreBtn);
+      frag.append(moreWrap);
     }
     wrap.append(frag);
   }
@@ -1464,8 +1480,9 @@
           <button type="button" class="lf-tab" data-tab="epg">${ICONS.calendar}<span>EPG Guide</span></button>
         </nav>
         <div class="lf-search-wrap">
-          <span class="lf-search-icon">${ICONS.search}</span>
-          <input id="lf-search" class="lf-search" type="search" placeholder="Search channels, numbers, or shows… (/)" autocomplete="off" />
+          <button type="button" id="lf-search-btn" class="lf-search-icon" title="Search" aria-label="Search">${ICONS.search}</button>
+          <input id="lf-search" class="lf-search" type="text" inputmode="search" enterkeyhint="search" tabindex="0" placeholder="Search channels, numbers, or shows… (/)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" id="lf-search-clear" class="lf-search-clear" title="Clear search" aria-label="Clear search" hidden>×</button>
         </div>
         <div id="lf-vod-toolbar" class="lf-vod-inline-bar" hidden></div>
         <span id="lf-result-count" class="lf-result-count"></span>
@@ -1473,6 +1490,11 @@
           <button type="button" id="lf-btn-classic" class="lf-btn">${ICONS.layout}<span>Classic View</span></button>
         </div>
       </header>
+
+      <div id="lf-global-loader" class="lf-global-loader" hidden>
+        <div class="lf-loader-ring"></div>
+        <div id="lf-loader-text" class="lf-loader-text">Loading JellyLive…</div>
+      </div>
 
       <div id="lf-view-live" class="lf-view">
         <div id="lf-live-main" class="lf-main">
@@ -1622,6 +1644,17 @@
     detailsModalEl.querySelector("#lf-dm-close").addEventListener("click", closeDetailsModal);
     document.body.appendChild(detailsModalEl);
 
+    searchDialogEl = document.createElement("dialog");
+    searchDialogEl.id = "lf-search-dialog";
+    searchDialogEl.innerHTML = `
+      <form method="dialog" class="lf-sd-row">
+        <input id="lf-sd-input" class="lf-sd-input" type="text" inputmode="search" enterkeyhint="search" placeholder="Search channels, numbers, or shows…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button type="button" id="lf-sd-clear" class="lf-btn">Clear</button>
+        <button type="submit" class="lf-btn lf-btn-primary">Done</button>
+      </form>
+    `;
+    document.body.appendChild(searchDialogEl);
+
     reopenPill = document.createElement("button");
     reopenPill.id = "jellylive-reopen-pill";
     reopenPill.type = "button";
@@ -1645,24 +1678,13 @@
     }
 
     const searchEl = rootEl.querySelector("#lf-search");
-    const searchWrap = rootEl.querySelector(".lf-search-wrap");
+    const searchBtn = rootEl.querySelector("#lf-search-btn");
+    const searchClear = rootEl.querySelector("#lf-search-clear");
     let liveSearchTimer = null;
 
-    // Prevent Jellyfin's document-level touch/drawer handlers from swallowing mobile taps on the search bar
-    for (const evt of ["touchstart", "pointerdown", "mousedown"]) {
-      searchEl.addEventListener(evt, (ev) => {
-        ev.stopPropagation();
-      }, { passive: true });
-    }
-    searchWrap?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (document.activeElement !== searchEl) {
-        searchEl.focus();
-      }
-    });
-
-    searchEl.addEventListener("input", (e) => {
-      state.search = e.target.value || "";
+    const triggerSearchUpdate = () => {
+      state.search = searchEl.value || "";
+      if (searchClear) searchClear.hidden = !state.search;
       if (state.activeTab === TAB_LIVE) {
         window.clearTimeout(liveSearchTimer);
         liveSearchTimer = window.setTimeout(() => {
@@ -1681,6 +1703,71 @@
         window.clearTimeout(state.vodSearchTimer);
         state.vodSearchTimer = window.setTimeout(() => void loadVodItems(true), 250);
       }
+    };
+
+    const sdInput = searchDialogEl.querySelector("#lf-sd-input");
+    const sdClear = searchDialogEl.querySelector("#lf-sd-clear");
+
+    const openMobileSearchDialog = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!searchDialogEl || typeof searchDialogEl.showModal !== "function") {
+        searchEl.focus();
+        return;
+      }
+      if (!searchDialogEl.open) {
+        sdInput.value = searchEl.value || "";
+        sdInput.placeholder = searchEl.placeholder;
+        searchDialogEl.showModal();
+      }
+      sdInput.focus();
+      try {
+        const len = sdInput.value.length;
+        sdInput.setSelectionRange(len, len);
+      } catch { /* noop */ }
+    };
+
+    sdInput.addEventListener("input", () => {
+      searchEl.value = sdInput.value;
+      triggerSearchUpdate();
+    });
+    sdClear.addEventListener("click", () => {
+      sdInput.value = "";
+      searchEl.value = "";
+      triggerSearchUpdate();
+      sdInput.focus();
+    });
+    searchDialogEl.addEventListener("click", (ev) => {
+      if (ev.target === searchDialogEl) searchDialogEl.close();
+    });
+
+    const isMobileViewport = () => window.matchMedia("(max-width: 860px)").matches;
+
+    const forceSearchFocus = (ev) => {
+      if (isMobileViewport()) {
+        openMobileSearchDialog(ev);
+        return;
+      }
+      ev.stopPropagation();
+      searchEl.readOnly = false;
+      searchEl.disabled = false;
+      searchEl.focus();
+      try {
+        const len = searchEl.value.length;
+        searchEl.setSelectionRange(len, len);
+      } catch { /* noop */ }
+    };
+
+    searchBtn?.addEventListener("click", forceSearchFocus);
+    searchEl.addEventListener("click", forceSearchFocus);
+    searchEl.addEventListener("input", triggerSearchUpdate);
+    searchEl.addEventListener("search", triggerSearchUpdate);
+    searchEl.addEventListener("change", triggerSearchUpdate);
+    searchClear?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      searchEl.value = "";
+      triggerSearchUpdate();
+      searchEl.focus();
     });
 
     // Dual-button collapsible + draggable splitters for Live TV panes
@@ -2066,6 +2153,16 @@
     });
   }
 
+  function setGlobalLoading(show, text) {
+    const el = rootEl?.querySelector("#lf-global-loader");
+    if (!el) return;
+    if (text) {
+      const label = el.querySelector("#lf-loader-text");
+      if (label) label.textContent = text;
+    }
+    el.hidden = !show;
+  }
+
   async function loadData() {
     if (state.loading) return;
     const api = getApi();
@@ -2073,6 +2170,9 @@
     if (!api || !userId) return;
 
     state.loading = true;
+    if (!state.bootstrapped) {
+      setGlobalLoading(true, "Loading Live TV channels & categories…");
+    }
     try {
       const [boot, chData] = await Promise.all([
         apiJson("JellyLive/bootstrap").catch(() => null),
@@ -2139,6 +2239,7 @@
       if (!state.selectedChannelId) renderNowBar(null);
     } finally {
       state.loading = false;
+      setGlobalLoading(false);
     }
   }
 
@@ -2149,6 +2250,12 @@
     const signedIn = !!api?.getCurrentUserId?.();
     const justEntered = onLiveTv && !state.wasOnLiveTv;
     state.wasOnLiveTv = onLiveTv;
+
+    const visKey = `${onLiveTv}|${signedIn}|${state.enabled}|${state.replaceDefault}|${state.classicOverride}`;
+    if (!justEntered && state.bootstrapped && visKey === state.lastVisKey) {
+      return;
+    }
+    state.lastVisKey = visKey;
 
     if (!onLiveTv || !signedIn) {
       document.documentElement.classList.remove("jellylive-active");

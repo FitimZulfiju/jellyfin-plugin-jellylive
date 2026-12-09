@@ -58,6 +58,7 @@ public sealed class FileTransformationRegistrar : IHostedService
 public static class IndexHtmlTransformer
 {
     private const string Marker = "<!-- JellyLive-UI -->";
+    private static readonly string BootStamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
 
     public static string Transform(object payload)
     {
@@ -73,11 +74,12 @@ public static class IndexHtmlTransformer
             return contents ?? string.Empty;
         }
 
-        var version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.4.1.0";
+        var version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.4.9.0";
+        var cacheKey = $"{version}-{BootStamp}";
         var injection = $"""
             {Marker}
-            <link rel="stylesheet" href="/JellyLive/app.css?v={version}" />
-            <script src="/JellyLive/app.js?v={version}" defer></script>
+            <link rel="stylesheet" href="/JellyLive/app.css?v={cacheKey}" />
+            <script src="/JellyLive/app.js?v={cacheKey}" defer></script>
             """;
 
         var closeBody = contents.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
