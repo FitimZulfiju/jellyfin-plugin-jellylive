@@ -26,6 +26,7 @@
     maximize: svgIcon('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'),
     info: svgIcon('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'),
     plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+    stop: svgIcon('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'),
   };
 
   const state = {
@@ -63,6 +64,7 @@
     selectedVodId: null,
     vodHls: null,
     vodSession: null,
+    streamCtrl: {},
   };
 
   let rootEl = null;
@@ -274,7 +276,26 @@
         : "Idle";
   }
 
+  function getStopBtn(hlsKey) {
+    return rootEl?.querySelector(hlsKey === "vodHls" ? "#lf-vod-btn-stop" : "#lf-btn-stop");
+  }
+
+  function clearStreamControl(hlsKey) {
+    const prev = state.streamCtrl[hlsKey];
+    if (prev) {
+      if (prev.timer) window.clearTimeout(prev.timer);
+      try { prev.abort?.abort(); } catch { /* noop */ }
+      prev.aborted = true;
+    }
+    const nextSeq = (prev?.seq || 0) + 1;
+    state.streamCtrl[hlsKey] = { seq: nextSeq, abort: null, timer: null, aborted: false };
+    const stopBtn = getStopBtn(hlsKey);
+    if (stopBtn) stopBtn.hidden = true;
+    return state.streamCtrl[hlsKey];
+  }
+
   async function teardownSession(hlsKey, sessionKey, videoEl) {
+    clearStreamControl(hlsKey);
     if (state[hlsKey]) {
       try { state[hlsKey].destroy(); } catch { /* noop */ }
       state[hlsKey] = null;
@@ -324,35 +345,80 @@
       return;
     }
 
-    const playbackInfo = await apiJson(`Items/${itemId}/PlaybackInfo?UserId=${encodeURIComponent(userId)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        UserId: userId,
-        AutoOpenLiveStream: !!autoOpenLive,
-        DeviceProfile: {
-          Name: "JellyLive Web",
-          MaxStreamingBitrate: 30000000,
-          TranscodingProfiles: [
-            {
-              Container: "ts",
-              Type: "Video",
-              VideoCodec: "h264",
-              AudioCodec: "aac",
-              Protocol: "hls",
-              Context: "Streaming",
-              MaxAudioChannels: "2",
-              MinSegments: 1,
-              BreakOnNonKeyFrames: true,
-            },
-          ],
-          DirectPlayProfiles: [],
-        },
-      }),
-    });
+    const ctrl = clearStreamControl(hlsKey);
+    const seq = ctrl.seq;
+    const abort = new AbortController();
+    ctrl.abort = abort;
+    const isStale = () => state.streamCtrl[hlsKey]?.seq !== seq || abort.signal.aborted;
+
+    const stopBtn = getStopBtn(hlsKey);
+    if (stopBtn) stopBtn.hidden = false;
+
+    const clearWatchdog = () => {
+      if (ctrl.timer) {
+        window.clearTimeout(ctrl.timer);
+        ctrl.timer = null;
+      }
+    };
+
+    // 18-second startup watchdog so dead/hung streams never spin forever
+    ctrl.timer = window.setTimeout(() => {
+      if (isStale()) return;
+      void teardownSession(hlsKey, sessionKey, videoEl).then(() => {
+        onStatus("Stream timed out (channel offline or unavailable). Pick another title or try again.");
+      });
+    }, 18000);
+
+    const onMediaReady = () => {
+      clearWatchdog();
+      if (!isStale()) onStatus("");
+    };
+    videoEl.addEventListener("playing", onMediaReady, { once: true });
+    videoEl.addEventListener("loadeddata", onMediaReady, { once: true });
+
+    let playbackInfo;
+    try {
+      playbackInfo = await apiJson(`Items/${itemId}/PlaybackInfo?UserId=${encodeURIComponent(userId)}`, {
+        method: "POST",
+        signal: abort.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          UserId: userId,
+          AutoOpenLiveStream: !!autoOpenLive,
+          DeviceProfile: {
+            Name: "JellyLive Web",
+            MaxStreamingBitrate: 30000000,
+            TranscodingProfiles: [
+              {
+                Container: "ts",
+                Type: "Video",
+                VideoCodec: "h264",
+                AudioCodec: "aac",
+                Protocol: "hls",
+                Context: "Streaming",
+                MaxAudioChannels: "2",
+                MinSegments: 1,
+                BreakOnNonKeyFrames: true,
+              },
+            ],
+            DirectPlayProfiles: [],
+          },
+        }),
+      });
+    } catch (err) {
+      clearWatchdog();
+      if (isStale() || err?.name === "AbortError") return;
+      if (stopBtn) stopBtn.hidden = true;
+      onStatus(`Could not start stream (${err?.message || "request failed"}).`);
+      return;
+    }
+
+    if (isStale()) return;
 
     const source = playbackInfo?.MediaSources?.[0];
     if (!source) {
+      clearWatchdog();
+      if (stopBtn) stopBtn.hidden = true;
       onStatus("No playable stream returned by Jellyfin.");
       return;
     }
@@ -372,18 +438,42 @@
         );
 
     const HlsCtor = await ensureHlsJs();
+    if (isStale()) return;
+
     if (HlsCtor && HlsCtor.isSupported()) {
-      const hls = new HlsCtor({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30 });
+      const hls = new HlsCtor({
+        enableWorker: true,
+        lowLatencyMode: false,
+        backBufferLength: 30,
+        manifestLoadingTimeOut: 12000,
+        manifestLoadingMaxRetry: 1,
+        levelLoadingTimeOut: 12000,
+        levelLoadingMaxRetry: 1,
+      });
       state[hlsKey] = hls;
+      let networkRetries = 0;
+      let mediaRetries = 0;
+
       hls.on(HlsCtor.Events.MANIFEST_PARSED, () => {
+        if (isStale()) return;
         onStatus("");
         videoEl.play().catch(() => {});
       });
       hls.on(HlsCtor.Events.ERROR, (_ev, data) => {
-        if (data?.fatal) {
-          if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR) hls.startLoad();
-          else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
-          else onStatus("Stream error. Try again or open in Jellyfin.");
+        if (isStale() || !data?.fatal) return;
+        const httpCode = data?.response?.code || 0;
+        const hardFail = httpCode === 403 || httpCode === 404 || httpCode >= 500;
+        if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR && !hardFail && networkRetries < 2) {
+          networkRetries++;
+          hls.startLoad();
+        } else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+          mediaRetries++;
+          hls.recoverMediaError();
+        } else {
+          const detail = httpCode ? `HTTP ${httpCode}` : (data.details || "stream unavailable");
+          void teardownSession(hlsKey, sessionKey, videoEl).then(() => {
+            onStatus(`Stream failed (${detail}). Pick another title or click to retry.`);
+          });
         }
       });
       hls.loadSource(streamUrl);
@@ -391,10 +481,13 @@
     } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
       videoEl.src = streamUrl;
       videoEl.addEventListener("loadedmetadata", () => {
+        if (isStale()) return;
         onStatus("");
         videoEl.play().catch(() => {});
       }, { once: true });
     } else {
+      clearWatchdog();
+      if (stopBtn) stopBtn.hidden = true;
       onStatus("Browser does not support HLS playback.");
     }
   }
@@ -1426,6 +1519,7 @@
                   <div id="lf-now-sub" class="lf-now-sub">Live TV powered by Jellyfin</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="lf-btn-stop" class="lf-btn" hidden>${ICONS.stop}<span>Stop</span></button>
                   <button type="button" id="lf-btn-prev" class="lf-btn">${ICONS.chevUp}<span>Prev</span></button>
                   <button type="button" id="lf-btn-next" class="lf-btn">${ICONS.chevDown}<span>Next</span></button>
                   <button type="button" id="lf-btn-fs" class="lf-btn lf-btn-primary">${ICONS.maximize}<span>Fullscreen</span></button>
@@ -1490,6 +1584,7 @@
                   <div id="lf-vod-now-sub" class="lf-now-sub">VOD powered by Jellyfin</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="lf-vod-btn-stop" class="lf-btn" hidden>${ICONS.stop}<span>Stop</span></button>
                   <button type="button" id="lf-vod-btn-jf" class="lf-btn" hidden>${ICONS.info}<span>Details</span></button>
                   <button type="button" id="lf-vod-btn-fs" class="lf-btn lf-btn-primary">${ICONS.maximize}<span>Fullscreen</span></button>
                 </div>
@@ -1549,16 +1644,39 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     }
 
-    rootEl.querySelector("#lf-search").addEventListener("input", (e) => {
+    const searchEl = rootEl.querySelector("#lf-search");
+    const searchWrap = rootEl.querySelector(".lf-search-wrap");
+    let liveSearchTimer = null;
+
+    // Prevent Jellyfin's document-level touch/drawer handlers from swallowing mobile taps on the search bar
+    for (const evt of ["touchstart", "pointerdown", "mousedown"]) {
+      searchEl.addEventListener(evt, (ev) => {
+        ev.stopPropagation();
+      }, { passive: true });
+    }
+    searchWrap?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (document.activeElement !== searchEl) {
+        searchEl.focus();
+      }
+    });
+
+    searchEl.addEventListener("input", (e) => {
       state.search = e.target.value || "";
       if (state.activeTab === TAB_LIVE) {
-        renderCategories();
-        renderChannels();
-        updateTopResultCount();
+        window.clearTimeout(liveSearchTimer);
+        liveSearchTimer = window.setTimeout(() => {
+          renderCategories();
+          renderChannels();
+          updateTopResultCount();
+        }, 120);
       } else if (state.activeTab === TAB_EPG) {
-        renderCategories();
-        void renderEpgGrid();
-        updateTopResultCount();
+        window.clearTimeout(liveSearchTimer);
+        liveSearchTimer = window.setTimeout(() => {
+          renderCategories();
+          void renderEpgGrid();
+          updateTopResultCount();
+        }, 150);
       } else if (state.activeTab === TAB_VOD) {
         window.clearTimeout(state.vodSearchTimer);
         state.vodSearchTimer = window.setTimeout(() => void loadVodItems(true), 250);
@@ -1879,10 +1997,20 @@
     void attempt;
   }
 
+  rootEl.querySelector("#lf-vod-btn-stop").addEventListener("click", () => {
+      void stopVodStream().then(() => {
+        setVodStatus("Playback stopped. Pick a movie or series to watch.");
+      });
+    });
   rootEl.querySelector("#lf-vod-btn-fs").addEventListener("click", () => {
       const video = rootEl.querySelector("#lf-vod-video");
       if (!video) return;
           toggleFullscreen(video);
+    });
+    rootEl.querySelector("#lf-btn-stop").addEventListener("click", () => {
+      void stopActiveStream().then(() => {
+        setStatus("Playback stopped. Pick a channel from the list to watch live.");
+      });
     });
     rootEl.querySelector("#lf-btn-prev").addEventListener("click", () => zap(-1));
     rootEl.querySelector("#lf-btn-next").addEventListener("click", () => zap(1));

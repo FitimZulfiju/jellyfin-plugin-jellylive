@@ -287,17 +287,8 @@
                 <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Save</span></span>
               </button>
               <div class="lf-cfg-actions-group">
-                <button is="emby-button" type="button" id="JellyLiveRefreshCategories" class="raised">
-                  <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="lf-btn-text">Refresh M3U Categories</span></span>
-                </button>
-                <button is="emby-button" type="button" id="JellyLiveRefreshEpg" class="raised">
-                  <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="lf-btn-text">Refresh Fallback EPG</span></span>
-                </button>
-                <button is="emby-button" type="button" id="JellyLiveRefreshLiveTv" class="raised">
-                  <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg><span class="lf-btn-text">Refresh Jellyfin Live TV</span></span>
-                </button>
-                <button is="emby-button" type="button" id="JellyLiveScanLibraries" class="raised">
-                  <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="lf-btn-text">Scan Jellyfin Libraries</span></span>
+                <button is="emby-button" type="button" id="JellyLiveRefreshAll" class="raised">
+                  <span class="lf-cfg-btn-inner"><svg class="lf-cfg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="lf-btn-text">Refresh All (Categories, EPG, Live TV &amp; Libraries)</span></span>
                 </button>
               </div>
             </div>
@@ -526,106 +517,83 @@
           });
         });
 
-        page.querySelector("#JellyLiveRefreshCategories").addEventListener("click", function () {
+        page.querySelector("#JellyLiveRefreshAll").addEventListener("click", async function () {
           const btn = this;
-          setBtnBusy(btn, "⏳ Refreshing…");
-          setActionStatus("⏳ Refreshing M3U categories…", { state: "running", progress: 35 });
-          ApiClient.ajax({
-            type: "POST",
-            url: ApiClient.getUrl("JellyLive/refresh-categories"),
-            dataType: "json"
-          }).then(function (res) {
-            loadStatus();
-            setBtnDone(btn, "✓ Refreshed");
-            setActionStatus(
-              "✓ Refreshed " + (res.channelCount || 0) + " channels across " + (res.categoryCount || 0) + " categories.",
-              { state: "done", progress: 100 }
-            );
-          }).catch(function () {
-            setBtnDone(btn);
-            setActionStatus("✕ Failed to refresh M3U categories.", { state: "error" });
-          });
-        });
+          clearPollers();
+          setBtnBusy(btn, "Refreshing…");
+          const summary = [];
 
-        page.querySelector("#JellyLiveRefreshEpg").addEventListener("click", function () {
-          const btn = this;
-          setBtnBusy(btn, "⏳ Loading EPG…");
-          setActionStatus("⏳ Downloading & parsing fallback XMLTV EPG feeds…", { state: "running", progress: 35 });
-          ApiClient.ajax({
-            type: "POST",
-            url: ApiClient.getUrl("JellyLive/refresh-epg"),
-            dataType: "json"
-          }).then(function (res) {
+          try {
+            // Step 1: M3U Categories (~1s)
+            setActionStatus("Step 1/3: Refreshing M3U categories…", { state: "running", progress: 25 });
+            const cats = await ApiClient.ajax({
+              type: "POST",
+              url: ApiClient.getUrl("JellyLive/refresh-categories"),
+              dataType: "json"
+            });
+            summary.push((cats.channelCount || 0) + " channels / " + (cats.categoryCount || 0) + " categories");
             loadStatus();
-            setBtnDone(btn, "✓ EPG Loaded");
-            setActionStatus(
-              "✓ Loaded " + (res.programCount || 0) + " EPG programs from " + (res.feedCount || 0) + " feed(s).",
-              { state: "done", progress: 100 }
-            );
-          }).catch(function () {
-            setBtnDone(btn);
-            setActionStatus("✕ Failed to refresh fallback XMLTV EPG.", { state: "error" });
-          });
-        });
 
-        page.querySelector("#JellyLiveRefreshLiveTv").addEventListener("click", function () {
-          const btn = this;
-          setBtnBusy(btn, "⏳ Starting…");
-          setActionStatus("⏳ Starting Jellyfin Live TV Guide refresh…", { state: "running", progress: 10 });
-          ApiClient.ajax({
-            type: "GET",
-            url: ApiClient.getUrl("ScheduledTasks"),
-            dataType: "json"
-          }).then(function (tasks) {
-            const task = (tasks || []).find(function (t) {
+            // Step 2: Fallback XMLTV EPG (~2-3s)
+            setActionStatus("Step 2/3: Refreshing fallback XMLTV EPG…", { state: "running", progress: 65 });
+            const epg = await ApiClient.ajax({
+              type: "POST",
+              url: ApiClient.getUrl("JellyLive/refresh-epg"),
+              dataType: "json"
+            });
+            summary.push((epg.programCount || 0) + " EPG programs");
+            loadStatus();
+
+            // Step 3: Trigger Jellyfin's slow Live TV Guide & Library Scan in the background
+            setActionStatus("Step 3/3: Starting Jellyfin Live TV & library sync in background…", { state: "running", progress: 90 });
+            const tasks = await ApiClient.ajax({
+              type: "GET",
+              url: ApiClient.getUrl("ScheduledTasks"),
+              dataType: "json"
+            });
+
+            const guideTask = (tasks || []).find(function (t) {
               return t.Key === "RefreshGuide" || /refresh guide/i.test(t.Name || "");
             });
-            if (!task) {
-              setBtnDone(btn);
-              setActionStatus("✕ Could not find Jellyfin's Refresh Guide scheduled task.", { state: "error" });
-              return;
-            }
-            return ApiClient.ajax({
-              type: "POST",
-              url: ApiClient.getUrl("ScheduledTasks/Running/" + encodeURIComponent(task.Id))
-            }).then(function () {
-              setActionStatus("⏳ Jellyfin Live TV Guide refresh is running…", { state: "running", progress: 15 });
-              pollScheduledTask(task.Id, "Jellyfin Live TV Guide refresh", btn);
-            });
-          }).catch(function () {
-            setBtnDone(btn);
-            setActionStatus("✕ Failed to start Jellyfin Live TV Guide refresh.", { state: "error" });
-          });
-        });
-
-        page.querySelector("#JellyLiveScanLibraries").addEventListener("click", function () {
-          const btn = this;
-          setBtnBusy(btn, "⏳ Scanning…");
-          setActionStatus("⏳ Starting Jellyfin library scan…", { state: "running", progress: 10 });
-          ApiClient.ajax({
-            type: "GET",
-            url: ApiClient.getUrl("ScheduledTasks"),
-            dataType: "json"
-          }).then(function (tasks) {
-            const task = (tasks || []).find(function (t) {
+            const libTask = (tasks || []).find(function (t) {
               return t.Key === "RefreshLibrary" || /scan media library/i.test(t.Name || "");
             });
-            const startReq = task
-              ? ApiClient.ajax({ type: "POST", url: ApiClient.getUrl("ScheduledTasks/Running/" + encodeURIComponent(task.Id)) })
-              : ApiClient.ajax({ type: "POST", url: ApiClient.getUrl("Library/Refresh") });
-            return startReq.then(function () {
-              if (task) {
-                setActionStatus("⏳ Jellyfin library scan is running…", { state: "running", progress: 15 });
-                pollScheduledTask(task.Id, "Jellyfin library scan", btn);
-              } else {
-                setBtnDone(btn, "✓ Started");
-                setActionStatus("✓ Started Jellyfin library scan.", { state: "done", progress: 100 });
-              }
-            });
-          }).catch(function () {
+
+            const started = [];
+            if (guideTask && guideTask.State !== "Running") {
+              await ApiClient.ajax({
+                type: "POST",
+                url: ApiClient.getUrl("ScheduledTasks/Running/" + encodeURIComponent(guideTask.Id))
+              }).catch(function () {});
+              started.push("Live TV Guide");
+            } else if (guideTask && guideTask.State === "Running") {
+              started.push("Live TV Guide (already running)");
+            }
+
+            if (libTask && libTask.State !== "Running") {
+              await ApiClient.ajax({
+                type: "POST",
+                url: ApiClient.getUrl("ScheduledTasks/Running/" + encodeURIComponent(libTask.Id))
+              }).catch(function () {});
+              started.push("Library Scan");
+            } else if (libTask && libTask.State === "Running") {
+              started.push("Library Scan (already running)");
+            } else if (!libTask) {
+              await ApiClient.ajax({ type: "POST", url: ApiClient.getUrl("Library/Refresh") }).catch(function () {});
+              started.push("Library Scan");
+            }
+
+            if (started.length) {
+              summary.push("Jellyfin background sync: " + started.join(" + "));
+            }
+
+            loadStatus();
+            setBtnDone(btn, "Refreshed");
+            setActionStatus("JellyLive refreshed: " + summary.join(" · "), { state: "done", progress: 100 });
+          } catch (err) {
             setBtnDone(btn);
-            setActionStatus("✕ Failed to start Jellyfin library scan.", { state: "error" });
-          });
+            setActionStatus("Refresh failed — check Jellyfin logs for details.", { state: "error" });
+          }
         });
       })();
     </script>

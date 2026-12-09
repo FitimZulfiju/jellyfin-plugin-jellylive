@@ -151,6 +151,7 @@ html.jellylive-active body {
   max-width: 420px;
   min-width: 160px;
   position: relative;
+  z-index: 2;
 }
 
 .lf-search {
@@ -165,6 +166,12 @@ html.jellylive-active body {
   font-size: 0.82rem;
   outline: none;
   transition: border-color 140ms ease;
+  position: relative;
+  z-index: 2;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+  pointer-events: auto;
 }
 
 .lf-search:focus {
@@ -1130,6 +1137,17 @@ html.jellylive-active .toastContainer {
 @media (max-width: 860px) {
   .lf-topbar {
     padding: 8px 10px;
+  }
+  .lf-search-wrap {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+    order: 10;
+  }
+  .lf-search {
+    height: 38px;
+    font-size: 16px;
+    padding: 0 12px 0 34px;
   }
   .lf-main {
     grid-template-columns: 1fr;

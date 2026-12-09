@@ -81,9 +81,10 @@ public static class IndexHtmlTransformer
             """;
 
         var closeBody = contents.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        if (closeBody < 0)
+        if (closeBody < 0 || contents.IndexOf("<html", StringComparison.OrdinalIgnoreCase) < 0)
         {
-            return contents + injection;
+            // Never inject HTML tags into non-HTML files (e.g. webpack chunks like session-login-index-html.*.chunk.js)
+            return contents;
         }
 
         return contents.Insert(closeBody, injection + "\n");
